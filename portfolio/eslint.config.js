@@ -9,21 +9,32 @@ import eslintConfigPrettier from 'eslint-config-prettier'
 import eslintPluginJsxA11y from 'eslint-plugin-jsx-a11y'
 
 export default tseslint.config([
-    globalIgnores(['dist', 'routerTree.gen.ts']),
+    globalIgnores(['dist', 'src/routeTree.gen.ts']),
     {
         files: ['**/*.{ts,tsx}'],
         extends: [
             js.configs.recommended,
             tseslint.configs.recommended,
-            reactHooks.configs['recommended-latest'],
+            reactHooks.configs.flat.recommended,
             reactRefresh.configs.vite,
-            eslintConfigPrettier.configs.recommended,
-            eslintPluginJsxA11y.configs.recommended,
-            unusedImports.configs.recommended
+            eslintPluginJsxA11y.flatConfigs.recommended,
+            eslintConfigPrettier
         ],
+        plugins: {
+            'unused-imports': unusedImports
+        },
+        rules: {
+            'unused-imports/no-unused-imports': 'error'
+        },
         languageOptions: {
             ecmaVersion: 2020,
             globals: globals.browser
+        }
+    },
+    {
+        files: ['src/routes/*.tsx'],
+        rules: {
+            'react-refresh/only-export-components': ['error', { allowExportNames: ['Route'] }]
         }
     }
 ])

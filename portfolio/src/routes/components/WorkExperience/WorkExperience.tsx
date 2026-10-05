@@ -268,7 +268,7 @@ const WorkExperience = () => {
                     value={expandedExperience ?? undefined}
                     onValueChange={handleExperienceClick}
                 >
-                    {experiences.map((experience, index) => (
+                    {experiences.map((experience) => (
                         <ExperienceBar
                             id={experience.id}
                             company={experience.company}

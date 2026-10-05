@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Drawer } from 'vaul'
 import { cn } from '../../../utils/cn'
-import { NAV_BAR_ITEMS } from './NavBar'
+import { NAV_BAR_ITEMS } from './navItems'
 import NavButton from './NavButton'
 
 const MobileNavBar = () => {

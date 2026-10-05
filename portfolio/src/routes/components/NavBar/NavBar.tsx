@@ -1,8 +1,7 @@
 import { cn } from '../../../utils/cn'
 import MobileNavBar from './MobileNavBar'
 import NavButton from './NavButton'
-
-export const NAV_BAR_ITEMS = ['Home', 'About', 'Skills', 'Projects', 'Contact']
+import { NAV_BAR_ITEMS } from './navItems'
 
 const NavBar = () => {
     return (
