@@ -37,8 +37,8 @@ const ContactFooter = () => {
                             If you'd like to chat, you can reach me at:
                         </div>
 
-                        <div className="text-accent mt-4 text-2xl font-bold lg:text-(length:--footer-heading-size)">
-                            ar.fs.developer@gmail.com
+                        <div className="text-accent mt-4 text-2xl font-bold [overflow-wrap:anywhere] lg:text-(length:--footer-heading-size)">
+                            abdulrazakarmnazi@gmail.com
                         </div>
                     </div>
                 </div>

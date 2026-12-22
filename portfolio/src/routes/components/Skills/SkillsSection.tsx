@@ -113,7 +113,7 @@ const skills = [
         category: 'front-end'
     },
     {
-        name: 'Tanstack',
+        name: 'TanStack Router & Query',
         level: 4,
         category: 'front-end'
     },
@@ -124,7 +124,7 @@ const skills = [
     },
     // back-end
     {
-        name: 'Express.js',
+        name: 'Node.js / Express.js',
         level: 4,
         category: 'back-end'
     },
@@ -134,7 +134,7 @@ const skills = [
         category: 'back-end'
     },
     {
-        name: 'Drizzle',
+        name: 'Drizzle ORM',
         level: 5,
         category: 'back-end'
     },
@@ -195,7 +195,7 @@ const SkillsSection = () => {
             </div>
 
             {/* Skill Summary Footer */}
-            <div className="col-span-full row-span-1 grid grid-cols-4 border-t">
+            <div className="col-span-full row-span-1 grid grid-cols-4 border-t max-[400px]:*:px-1 max-[400px]:[&>div>div:last-child]:text-xs">
                 <div className="border-primary-foreground flex flex-col justify-center border-r px-2 py-4 text-center sm:p-4">
                     <div className="text-2xl font-bold sm:text-3xl" style={{ color: 'var(--color-skill-languages)' }}>
                         {skills.length}

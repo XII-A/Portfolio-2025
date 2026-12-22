@@ -1,0 +1,162 @@
+.hero {
+    --rule: 1px solid var(--color-secondary);
+    grid-column: 1 / -1;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    color: var(--color-primary-foreground);
+    background: var(--color-primary);
+}
+.intro {
+    display: grid;
+    grid-template-rows: 1fr auto;
+}
+.intro-copy {
+    align-self: center;
+    padding: 8%;
+}
+.role,
+.shapes,
+.actions a {
+    display: flex;
+    align-items: center;
+}
+.role {
+    gap: 0.75em;
+    font-size: max(1.05rem, 1.7cqw);
+    font-weight: 560;
+}
+.shapes {
+    gap: 0.26em;
+}
+.shapes i {
+    width: 0.82em;
+    aspect-ratio: 1;
+    background: var(--color-work-work);
+    border-radius: 50%;
+}
+.shapes i:nth-child(2) {
+    border-radius: 0;
+    background: var(--color-work-freelance);
+}
+.shapes i:last-child {
+    width: 0.98em;
+    border-radius: 0;
+    background: var(--color-work-education);
+    clip-path: polygon(50% 5%, 100% 94%, 0 94%);
+}
+.intro h1 {
+    font-size: 7.4cqw;
+    line-height: 0.94;
+    font-weight: 760;
+    letter-spacing: -0.012em;
+    margin: 0.24em 0 0.3em -0.03em;
+}
+.intro h1 span {
+    color: var(--color-work-work);
+}
+.intro p {
+    font-size: max(1.075rem, 1.625cqw);
+    line-height: 1.43;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+    max-width: 25em;
+}
+.actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: var(--rule);
+}
+.actions a {
+    font-size: max(1rem, 1.425cqw);
+    font-weight: 630;
+    gap: 0.65em;
+    justify-content: center;
+    transition:
+        color 0.18s,
+        background 0.18s;
+}
+.actions svg {
+    font-size: 1.2em;
+    flex-shrink: 0;
+}
+.actions a + a,
+.actions::after {
+    border-left: var(--rule);
+}
+.actions a:first-child {
+    color: var(--color-primary);
+    background: var(--color-secondary);
+}
+.actions a:hover,
+.actions a:focus-visible {
+    color: white;
+    background: var(--color-work-freelance);
+}
+.actions::after {
+    content: '';
+    background: repeating-linear-gradient(-45deg, var(--color-secondary) 0 3px, transparent 3px 13px);
+}
+.bauhaus-art {
+    display: grid;
+    align-items: end;
+    position: relative;
+    color: var(--color-secondary);
+    overflow: hidden;
+}
+.bauhaus-art svg {
+    width: 100%;
+    overflow: visible;
+}
+@media (min-width: 768px) {
+    .intro,
+    .bauhaus-art {
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+    }
+    .bauhaus-art svg:last-child {
+        align-self: start;
+    }
+    /* Overlay the divider so it does not shrink the square artwork. */
+    .bauhaus-art::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-left: var(--rule);
+    }
+}
+@media (width < 1024px) {
+    #projects {
+        scroll-margin-top: 72px;
+    }
+    .actions {
+        grid-template-columns: 1fr 1fr;
+    }
+    .actions::after {
+        display: none;
+    }
+}
+@media (width < 768px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .intro-copy {
+        padding: 11cqw 7cqw;
+    }
+    .role {
+        font-size: max(1.05rem, 3.4cqw);
+    }
+    .intro p {
+        font-size: max(1.075rem, 3.25cqw);
+    }
+    .intro h1 {
+        font-size: 15.2cqw;
+    }
+    .actions {
+        min-height: 3.75rem;
+        border-bottom: var(--rule);
+    }
+    .actions a {
+        font-size: max(0.9rem, 3.8cqw);
+    }
+}

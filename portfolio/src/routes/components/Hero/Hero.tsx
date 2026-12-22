@@ -1,13 +1,12 @@
 import BauhausBlocks from './BauhausBlocks'
 import IntroSection from './IntroSection'
+import './hero.css'
 
-const Hero = () => {
+export default function Hero() {
     return (
-        <div id="home" className="col-span-full grid min-h-[calc(100vh-72px)] grid-cols-subgrid overflow-hidden">
+        <section id="home" className="hero" aria-labelledby="name">
             <IntroSection />
             <BauhausBlocks />
-        </div>
+        </section>
     )
 }
-
-export default Hero

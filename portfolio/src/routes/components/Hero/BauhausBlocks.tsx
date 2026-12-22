@@ -1,132 +1,58 @@
-import { AtomIcon, CircuitryIcon, FlaskIcon, LightbulbIcon, SparkleIcon } from '@phosphor-icons/react'
-
-const BauhausBlocks = () => {
+export default function BauhausBlocks() {
     return (
-        <div className="text-primary-foreground col-span-full grid h-full grid-cols-5 grid-rows-4 border-s-0 border-t lg:col-span-3 lg:border-s lg:border-t-0 lg:border-b-0">
-            {/* B */}
-            <div className="border-primary-foreground relative col-span-1 grid place-items-center overflow-visible border border-s-0 border-e-0 border-t-0">
-                <div className="border-primary-foreground flex aspect-square w-full items-center justify-center rounded-full border-3 border-dashed">
-                    <CircuitryIcon className="size-16 lg:size-20" weight="duotone" />
-                </div>
+        <div className="bauhaus-art" aria-hidden="true">
+            <svg viewBox="0 0 720 630" fill="none">
+                <defs>
+                    <pattern id="ruling" width="8" height="8" patternUnits="userSpaceOnUse">
+                        <path d="M0 2H8" stroke="currentColor" strokeWidth="3.5" />
+                    </pattern>
+                </defs>
 
-                {/* circle at the center right */}
-                <div
-                    className="bg-primary-foreground absolute end-0 bottom-1/2 z-10 size-3 rounded-full lg:size-4"
-                    style={{
-                        transform: 'translateY(50%) translateX(50%)'
-                    }}
-                />
-            </div>
+                {/* Overprinted fields of colour */}
+                <path fill="var(--color-work-work)" d="M151 130H720V273H151Z" />
+                <circle fill="var(--color-work-freelance)" cx="407" cy="268" r="211" />
+                <path fill="var(--color-work-education)" fillOpacity=".88" d="M65 284L287 62V284Z" />
+                <path fill="var(--color-accent)" fillOpacity=".85" d="M536 211H654V329H536Z" />
+                <path fill="var(--color-work-education)" fillOpacity=".9" d="M638 0H720V96H638Z" />
+                <path fill="var(--color-work-work)" d="M81 0H159V62H81Z" />
 
-            {/* 1 col 2 rows down right */}
-            <div className="border-primary-foreground col-span-1 row-span-2 grid grid-rows-2 border border-t-0">
-                {/* line connecting  the two circles */}
+                {/* Three planes intersect along the diagonals */}
+                <path fill="var(--color-skill-empty)" d="M48 590L259 379V590Z" />
+                <path fill="var(--color-work-work)" fillOpacity=".94" d="M225 535L439 233L653 535Z" />
+                <path fill="var(--color-work-work)" fillOpacity=".83" d="M75 319H422L300 493Z" />
+                <path fill="url(#ruling)" d="M143 590L308 425L518 590Z" />
+                <g transform="translate(479 252) rotate(-55)" fill="currentColor">
+                    {Array.from({ length: 8 }, (_, i) => (
+                        <rect key={i} x={i * 22} width="16" height="32" />
+                    ))}
+                </g>
 
-                {/* first circle */}
-                <div className="relative h-full w-full">
-                    {/* line from dot to center */}
-                    <div className="bg-primary-foreground absolute bottom-1/2 h-0.5 w-1/2" />
-
-                    {/* line from center to bottom */}
-                    <div className="bg-primary-foreground absolute end-1/2 h-full w-0.5 translate-y-1/2" />
-                </div>
-
-                {/* second circle */}
-                <div className="relative h-full w-full">
-                    {/* line from dot to center */}
-                    <div className="bg-primary-foreground absolute end-0 bottom-1/2 h-0.5 w-1/2" />
-
-                    {/* line from center to bottom */}
-                    <div className="bg-primary-foreground absolute end-1/2 h-1/2 w-0.5 translate-y-full" />
-                </div>
-            </div>
-
-            {/* 2 cols 1 row (shipping) */}
-            <div className="border-primary-foreground col-span-3 overflow-hidden border border-s-0 border-e-0 border-t-0">
-                <svg xmlns="http://www.w3.org/2000/svg" className="hidden h-full w-full lg:block">
-                    <g>
-                        <text
-                            y="50%"
-                            x="50%"
-                            textLength="436"
-                            lengthAdjust="spacingAndGlyphs"
-                            className="fill-current"
-                            fontSize="150"
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                        >
-                            creativity
-                        </text>
+                {/* The rules extend into the frame and meet at registration points. */}
+                <g stroke="currentColor" strokeWidth="3.5">
+                    <path d="M0 62H287V284H65M81 0V172L300 493L611 49" />
+                    <path d="M638 0V96H720M682 96V447L594 535V630" />
+                    <path d="M75 319H422M225 535L439 233L653 535Z" />
+                    <path d="M0 561L48 609L278 379L546 590H67M0 630L272 358L565 590" />
+                </g>
+                <g fill="currentColor">
+                    <circle cx="287" cy="62" r="12" />
+                    <circle cx="81" cy="172" r="12" />
+                    <circle cx="611" cy="49" r="12" />
+                    <circle cx="75" cy="319" r="12" />
+                    <g transform="translate(122 232) rotate(55.7)">
+                        {[0, 36, 72].map((x) => (
+                            <path key={x} transform={`translate(${x})`} d="M-13 -26L14 0L-13 26L-6 0Z" />
+                        ))}
                     </g>
-                </svg>
-                <div className="text-primary-foreground flex h-full items-center justify-center overflow-hidden text-5xl font-medium lg:hidden">
-                    creativity
-                </div>
-            </div>
-
-            {/* 1 col 1 row  (star)*/}
-            <div className="border-primary-foreground col-span-1 grid place-items-center overflow-hidden border border-s-0 border-e-0 border-t-0">
-                <LightbulbIcon className="size-16 lg:size-20" weight="duotone" />
-            </div>
-
-            {/* 1 col 1 row  (U)*/}
-            <div className="border-primary-foreground relative col-span-1 row-span-1 grid place-items-center overflow-visible border border-s-0 border-t-0">
-                <div className="border-primary-foreground flex aspect-square w-full items-center justify-center rounded-full border-3 border-dashed">
-                    <AtomIcon className="size-16 lg:size-20" weight="duotone" />
-                </div>
-                {/* circle at the center left */}
-                <div
-                    className="bg-primary-foreground absolute start-0 bottom-1/2 z-10 size-3 rounded-full lg:size-4"
-                    style={{
-                        transform: 'translateY(50%) translateX(-50%)'
-                    }}
-                />
-            </div>
-
-            {/* 1 col 1 row  (I)*/}
-            <div className="border-primary-foreground col-span-1 row-span-1 grid place-items-center overflow-hidden border border-s-0 border-t-0">
-                <FlaskIcon className="size-16 lg:size-20" weight="duotone" />
-            </div>
-
-            {/* 1 col 2 rows  (↓) */}
-            <div className="border-primary-foreground relative col-span-1 row-span-2 border border-s-0 border-e-0 border-t-0">
-                {/* circle at top center */}
-                <div
-                    className="bg-primary-foreground absolute top-0 left-1/2 z-10 size-3 rounded-full lg:size-4"
-                    style={{
-                        transform: 'translateX(-55%) translateY(-50%)'
-                    }}
-                />
-
-                <div className="border-primary-foreground absolute h-[75%] w-1/2 border-r-2 border-b-2" />
-
-                <div className="bg-primary-foreground absolute end-1/2 bottom-0 h-[25%] w-0.5" />
-            </div>
-
-            <div className="border-primary-foreground col-span-4 row-span-2 overflow-hidden border border-s-0 border-t-0 border-b-0 p-4">
-                {/* your website */}
-                <div className="flex h-full w-full flex-col items-start justify-center">
-                    <div className="bg-primary-foreground text-primary w-full px-2 py-1 text-sm font-medium">
-                        Your Website
-                    </div>
-                    <div className="flex h-full w-full items-center justify-center border">Hello World</div>
-                </div>
-            </div>
-
-            {/* 1 col 1 row  (D)*/}
-            <div className="border-primary-foreground relative col-span-1 col-start-5 row-span-1 grid place-items-start">
-                <div className="border-primary-foreground bg-primary flex aspect-square w-full items-center justify-center rounded-full border-3 border-dashed">
-                    <SparkleIcon className="size-16 lg:size-20" weight="duotone" />
-                </div>
-                <div
-                    className="bg-primary-foreground absolute end-1/2 top-0 size-3 rounded-full lg:size-4"
-                    style={{
-                        transform: 'translateY(-50%) translateX(45%)'
-                    }}
-                />
-            </div>
+                </g>
+            </svg>
+            {/* This strip shares the action row so both edges snap to the same pixel. */}
+            <svg viewBox="0 0 720 90" fill="currentColor">
+                <path shapeRendering="crispEdges" d="M0 0H197V3.5H97.75V90H94.25V60H0Z" />
+                <path d="M467 90L426 49H720M594 0V1.75H362" fill="none" stroke="currentColor" strokeWidth="3.5" />
+                <circle cx="362" cy="1.75" r="12" />
+                <circle cx="197" cy="1.75" r="12" />
+            </svg>
         </div>
     )
 }
-
-export default BauhausBlocks

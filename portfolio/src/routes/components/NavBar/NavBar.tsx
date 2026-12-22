@@ -2,7 +2,7 @@ import { cn } from '../../../utils/cn'
 import MobileNavBar from './MobileNavBar'
 import NavButton from './NavButton'
 
-export const NAV_BAR_ITEMS = ['Home', 'About', 'Skills', 'Projects', 'Contact']
+const NAV_BAR_ITEMS = ['Home', 'About', 'Skills', 'Projects', 'Contact']
 
 const NavBar = () => {
     return (
@@ -44,7 +44,7 @@ const NavBar = () => {
                     />
                 ))}
             </div>
-            <MobileNavBar />
+            <MobileNavBar items={NAV_BAR_ITEMS} />
         </>
     )
 }

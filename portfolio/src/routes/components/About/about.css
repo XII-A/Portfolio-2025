@@ -1,0 +1,79 @@
+#about {
+    grid-column: 1 / -1;
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    border-block: 1px solid;
+}
+.about {
+    display: grid;
+    grid-template-columns: 4fr 6fr;
+    gap: 8%;
+    align-items: center;
+    padding-block: clamp(3.5rem, 6vw, 6rem);
+    width: min(87.5vw, 1320px);
+    margin-inline: auto;
+}
+.portrait {
+    position: relative;
+    margin: 0 7% 5% 4%;
+}
+.portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translate(-5%, 5%);
+    background: var(--color-work-freelance);
+}
+.portrait img {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1/1.04;
+    object-fit: cover;
+    object-position: center 9%;
+    filter: grayscale(1) contrast(1.12);
+}
+.portrait svg {
+    position: absolute;
+    width: 29%;
+    top: -9%;
+    right: -13%;
+    color: var(--color-work-work);
+}
+.bio {
+    max-width: 40rem;
+}
+.bio h2 {
+    margin-bottom: 0.45em;
+    font-size: clamp(3rem, 5.2vw, 5.25rem);
+    font-weight: 760;
+    letter-spacing: -0.012em;
+    line-height: 0.93;
+}
+.bio h2 span {
+    color: var(--color-work-freelance);
+}
+.bio p {
+    font-size: clamp(1.08rem, 1.38vw, 1.28rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+.bio p + p {
+    margin-top: 1em;
+}
+@media (max-width: 960px) {
+    .about {
+        width: 90%;
+    }
+}
+@media (max-width: 760px) {
+    .about {
+        width: 88%;
+        grid-template-columns: 1fr;
+        gap: 2.75rem;
+        padding-top: 4.5rem;
+    }
+    .portrait {
+        width: min(80%, 22rem);
+        justify-self: center;
+    }
+}

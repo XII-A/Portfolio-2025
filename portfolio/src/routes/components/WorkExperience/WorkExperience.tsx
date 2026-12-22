@@ -60,7 +60,7 @@ const ExperienceBar = ({
                 />
 
                 {/* Experience Info */}
-                <div className="flex flex-1 items-center justify-between">
+                <div className="flex flex-1 flex-col items-start justify-between sm:flex-row sm:items-center">
                     <div>
                         <h3 className="font-sans text-base font-bold tracking-tight uppercase sm:text-lg">{company}</h3>
                         <p className="text-sm opacity-80">{role}</p>
@@ -118,19 +118,19 @@ const WorkExperience = () => {
             dates: 'July 2024 - Present',
             category: 'work' as const,
             description: [
-                'Leading the development of an integrated ERP platform for NGOs, alongside an internal procurement app and a local-first data collection mobile app',
-                'Automated supplier screening process using Puppeteer and Gmail API, saving significant manual effort',
-                'Implemented cross-organization beneficiary similarity check using text analysis algorithms, reducing duplicate sponsorships',
-                'Built robust synchronization solution for offline data collection with guaranteed consistency',
-                'Developed 15+ reusable UI components library and handled distributed systems communication with Redis pub/sub and BullMQ',
-                'Trained and mentored two interns to contribute production-ready features within two months'
+                'Lead development of a multi-tenant ERP and procurement platform covering supplier approvals, fleets, cash advances and beneficiary cases.',
+                'Built OAuth-secured MCP servers that connect ChatGPT and Claude to live ERP records, with permission checks and audit logging.',
+                'Integrated OpenAI and Gemini for bid evaluation, document extraction and Arabic-English translation.',
+                'Built a survey designer and an offline-first Expo app with SQLite storage and resumable sync.',
+                'Automated supplier compliance checks, saving 10 minutes per purchase request.',
+                'Onboarded interns and conducted over 100 code reviews.'
             ]
         },
         {
             id: '2',
             company: 'Toptalla',
             role: 'Front End Developer',
-            dates: 'Nov 2023 - Apr 2024',
+            dates: 'July 2023 - Apr 2024',
             category: 'work' as const,
             description: [
                 "Integrated Meta's API into salons' portfolio system with automated content publishing and metrics viewing",
@@ -139,44 +139,49 @@ const WorkExperience = () => {
             ]
         },
         {
-            id: '3',
-            company: 'Toptalla',
-            role: 'Front End Developer (Intern)',
-            dates: 'July 2023 - Aug 2023',
+            id: 'riwaq',
+            company: 'Riwaq Buildings',
+            role: 'Web Developer (Freelance Contract)',
+            dates: 'Nov 2026 - Dec 2026',
             category: 'work' as const,
             description: [
-                'Translated Figma wireframes into responsive, customizable website themes',
-                'Helped salons establish their online presence through modern web development'
+                'Built an Arabic and English website for a waterproofing and flooring contractor in Aleppo. Visitors can explore services, watch project videos and contact the team.',
+                { type: 'link', href: 'https://riwaqbuildings.com/', linkLabel: 'Riwaq Buildings', text: 'Visit' }
             ]
         },
         {
-            id: '4',
-            company: 'Spotlight NGO',
-            role: 'Full Stack Developer (Freelance)',
-            dates: 'Oct 2025',
+            id: 'freelance',
+            company: 'Freelance',
+            role: 'Full Stack Developer (Contract)',
+            dates: 'Apr 2024 - Mar 2025',
             category: 'work' as const,
             description: [
-                'Developed a multilingual, responsive website for an NGO using Next.js (frontend) and Strapi CMS (backend)',
-                'Built a custom Markdown parser to support embedded media (videos, iframes) in blog posts managed via Strapi',
-                'Designed SEO-friendly blog post pages with sitemap generation',
-                'Ensured mobile-first responsiveness and optimized page performance for accessibility and engagement',
+                'Built a multilingual publishing platform for Spotlight NGO with Next.js and Strapi. A custom Markdown parser lets editors embed videos in articles.',
                 {
                     type: 'link',
                     href: 'https://www.spotlight-ngo.com/en/home',
-                    linkLabel: 'spotlight-ngo',
-                    text: 'You can view the live website here:'
-                }
+                    linkLabel: 'Spotlight NGO',
+                    text: 'Visit'
+                },
+                'Improved the mobile listing flow for Bazerni and made property searches shareable by storing filters in the URL with Nuqs.'
             ]
         },
         {
-            id: '5',
-            company: 'Bazerni',
-            role: 'Full Stack Developer (Freelance)',
-            dates: 'Dec 2024 - Mar 2025',
-            category: 'work' as const,
+            id: 'gitorian',
+            company: 'Gitorian',
+            role: 'Desktop Developer (Personal Project)',
+            dates: 'Oct 2026 - Dec 2026',
+            category: 'project' as const,
             description: [
-                'Optimized the process of creating ads for mobile devices, using touch friendly interactions and responsive design to provide a native like and more accessible experience for users on mobile devices',
-                'Built a dynamic filtering component that utilizes URL search parameters to manage filter states, enabling server side rendering in Next.js and improving page load speeds'
+                'Built a desktop journal that brings together Git commits, GitHub pull requests, GitLab merge requests and code reviews for a weekly retrospective.',
+                'Developers can search entries saved on their device and optionally publish them to Notion.',
+                { type: 'link', href: 'https://gitorian.netlify.app/', linkLabel: 'Gitorian', text: 'Visit' },
+                {
+                    type: 'link',
+                    href: 'https://github.com/XII-A/gitorian',
+                    linkLabel: 'GitHub',
+                    text: 'View the source on'
+                }
             ]
         },
         {
@@ -227,6 +232,14 @@ const WorkExperience = () => {
             ]
         },
         {
+            id: 'sakarya',
+            company: 'Sakarya University',
+            role: 'MS in Software Engineering',
+            dates: 'Feb 2026 - Present',
+            category: 'education' as const,
+            description: ['Expected graduation in June 2028.']
+        },
+        {
             id: '8',
             company: 'Ankara University',
             role: 'BSc in Computer Engineering',
@@ -265,10 +278,10 @@ const WorkExperience = () => {
                 <Accordion
                     type="single"
                     collapsible
-                    value={expandedExperience ?? undefined}
+                    value={expandedExperience ?? ''}
                     onValueChange={handleExperienceClick}
                 >
-                    {experiences.map((experience, index) => (
+                    {experiences.map((experience) => (
                         <ExperienceBar
                             id={experience.id}
                             company={experience.company}
@@ -284,7 +297,7 @@ const WorkExperience = () => {
             </div>
 
             {/* Experience Summary Footer */}
-            <div className="col-span-full row-span-1 grid grid-cols-4 border-t">
+            <div className="col-span-full row-span-1 grid grid-cols-4 border-t max-[400px]:*:px-1 max-[400px]:[&>div>div:last-child]:text-xs">
                 <div className="border-primary-foreground flex flex-col justify-center border-r px-2 py-4 text-center sm:p-4">
                     <div className="text-2xl font-bold sm:text-3xl" style={{ color: 'var(--color-work-work)' }}>
                         {experiences.filter((experience) => experience.category === 'work').length}
@@ -299,7 +312,7 @@ const WorkExperience = () => {
                 </div>
                 <div className="border-primary-foreground flex flex-col justify-center border-r px-2 py-4 text-center sm:p-4">
                     <div className="text-2xl font-bold sm:text-3xl" style={{ color: 'var(--color-work-education)' }}>
-                        4
+                        5
                     </div>
                     <div className="text-sm sm:text-base">Companies</div>
                 </div>

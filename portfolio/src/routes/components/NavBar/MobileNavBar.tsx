@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Drawer } from 'vaul'
 import { cn } from '../../../utils/cn'
-import { NAV_BAR_ITEMS } from './NavBar'
 import NavButton from './NavButton'
 
-const MobileNavBar = () => {
+const MobileNavBar = ({ items }: { items: string[] }) => {
     const [isOpen, setIsOpen] = useState(false)
     const [hasAnimationEnded, setHasAnimationEnded] = useState(true)
 
@@ -55,12 +54,14 @@ const MobileNavBar = () => {
             >
                 <Drawer.Portal>
                     <Drawer.Content
+                        aria-describedby={undefined}
                         className="fixed top-[70px] bottom-0 z-10 flex w-dvw outline-none md:right-[30px] md:w-[calc(100vw-60px)]"
                         style={{ '--initial-transform': 'calc(100% + 30px)' } as React.CSSProperties}
                     >
+                        <Drawer.Title className="sr-only">Main menu</Drawer.Title>
                         <div className="bg-secondary flex h-full w-full grow flex-col p-5">
                             <div className="flex h-1/2 w-full flex-col justify-evenly">
-                                {NAV_BAR_ITEMS.map((item, index) => (
+                                {items.map((item, index) => (
                                     <NavButton
                                         key={`nav-bar-${index}`}
                                         href={item.toLowerCase()}
