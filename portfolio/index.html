@@ -1,25 +1,91 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-    <meta name="description" content="Abdulrazak Armanazi, full-stack software engineer building web and mobile apps, offline survey tools and AI integrations.">
-    <meta name="keywords" content="Abdulrazak Armanazi, portfolio, developer, web developer, mobile developer, TypeScript, React, React Native">
-    <meta name="author" content="Abdulrazak Armanazi">
-    <meta name="robots" content="index, follow">
-    <meta name="googlebot" content="index, follow">
-    <meta name="google" content="notranslate">
-
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    
-    <title>Abdulrazak Armanazi — Software Engineer</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <meta name="theme-color" content="#150b20" />
+        <title>Abdulrazak Armanazi — Software Engineer</title>
+        <meta
+            name="description"
+            content="Explore Abdulrazak Armanazi’s work in TypeScript, React, React Native, Node.js, offline data collection and AI integrations."
+        />
+        <meta name="author" content="Abdulrazak Armanazi" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Abdulrazak Armanazi — Software Engineer" />
+        <meta property="og:description" content="An interactive portfolio of full-stack web and mobile projects." />
+        <meta property="og:image" content="/share.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="A portrait and portfolio sections pinned to a corkboard in a lamplit study."
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <link rel="author" href="/credits.txt" />
+        <link rel="preload" as="image" href="/art/portrait.webp" />
+        <link rel="preload" as="image" href="/art/cork.webp" />
+        <link rel="preload" as="image" href="/art/paper.webp" />
+        <style>
+            html {
+                background: #150b20;
+                color: #fff2d6;
+            }
+        </style>
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "name": "Abdulrazak Armanazi",
+                "jobTitle": "Software Engineer",
+                "sameAs": ["https://github.com/XII-A", "https://www.linkedin.com/in/dev-abdulrazak-armanazi/"],
+                "knowsAbout": ["TypeScript", "React", "React Native", "Node.js", "PostgreSQL"]
+            }
+        </script>
+    </head>
+    <body>
+        <div id="root"></div>
+        <noscript>
+            <style>
+                html,
+                body {
+                    overflow: auto !important;
+                    height: auto !important;
+                }
+                #root {
+                    display: none;
+                }
+                article {
+                    max-width: 38rem;
+                    margin: 8vh auto;
+                    padding: 1.5rem;
+                    font: 1.1rem/1.55 system-ui;
+                }
+                article a {
+                    color: #f5c477;
+                    text-decoration: underline;
+                }
+            </style>
+            <article>
+                <h1>Abdulrazak Armanazi</h1>
+                <p>Full-stack software engineer building web and mobile applications in TypeScript.</p>
+                <p>
+                    I lead development of procurement and operations tools at Molham Team. I also built an offline
+                    survey app for field teams and <a href="https://gitorian.netlify.app/">Gitorian</a>, a desktop
+                    journal for developers.
+                </p>
+                <p>
+                    <a href="/cv.pdf" download="Abdulrazak-Armanazi-CV.pdf">Download my CV</a> ·
+                    <a href="https://github.com/XII-A">GitHub</a> ·
+                    <a href="https://www.linkedin.com/in/dev-abdulrazak-armanazi/">LinkedIn</a>
+                </p>
+                <a href="mailto:abdulrazakarmnazi@gmail.com">abdulrazakarmnazi@gmail.com</a>
+            </article>
+        </noscript>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
 </html>

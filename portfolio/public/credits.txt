@@ -1,0 +1,50 @@
+Abdulrazak Armanazi
+Portfolio photography and materials
+
+The portrait uses Abdulrazak Armanazi’s original photograph. The board
+version combines a cropped and shaded photograph with a hand-traced
+vector silhouette, lapels and background.
+
+The project previews come from Gitorian and Riwaq Buildings.
+https://gitorian.netlify.app/
+https://riwaqbuildings.com/
+
+The workspace, skyline and street photographs were cropped, color graded
+and given a print texture. They are available under the Unsplash License.
+https://unsplash.com/license
+
+MacBook Pro by AltumCode
+https://unsplash.com/photos/macbook-pro-dMUt0X3f59Q
+
+Golden Horn Metro Bridge and Galata Bridge by Ervo Rocks
+https://unsplash.com/photos/city-skyline-during-night-time-JcfQY4nzQ-I
+
+Galata Tower by Kayra Sercan
+https://unsplash.com/photos/people-in-city-at-night-csHJuClzhHA
+
+Ankara University Faculty of Humanities, SALTOnline
+Sourced from The Commons on Flickr via Wikimedia Commons. The archive
+lists no known copyright restrictions. Cropped and toned for the clipping.
+https://commons.wikimedia.org/wiki/File%3AAnkara_University_Faculty_of_Humanities_%2816033720330%29.jpg
+https://www.flickr.com/photos/60147353@N07/16033720330
+
+Ankara city map from 1924, author unknown
+Public domain map via Wikimedia Commons. Cropped and toned.
+https://commons.wikimedia.org/wiki/File:1924_Ankara_%C5%9Fehir_haritas%C4%B1.png
+
+Cork, paper, wood and plaster are remapped materials by ambientCG, CC0.
+https://ambientcg.com/view?id=Cork001
+https://ambientcg.com/view?id=Paper006
+https://ambientcg.com/view?id=Wood067
+https://ambientcg.com/view?id=PaintedPlaster001
+https://docs.ambientcg.com/license/
+
+Typefaces include Newsreader, Funnel Display, Barlow Condensed, IBM Plex
+Mono and Kalam, distributed under the SIL Open Font License.
+https://openfontlicense.org/
+
+Icons by Phosphor Icons
+https://phosphoricons.com/
+https://github.com/phosphor-icons/react/blob/main/LICENSE
+
+The included software and font licenses are available in /notices.txt.

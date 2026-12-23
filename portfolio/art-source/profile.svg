@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 580" width="1200" height="1160">
+  <defs>
+    <!-- Outline traced against the owner's original mirror portrait. -->
+    <path id="profile" d="M81 581Q86 541 97 523Q139 487 217 459L242 420L240 407Q213 383 210 328Q195 326 201 303L200 259Q197 244 207 246L198 180L195 182L199 172L193 176Q204 148 222 142L219 119L224 123Q224 100 241 84L236 96Q254 71 302 63Q334 60 358 81Q392 86 399 111L413 123L412 127L425 138L421 139L441 162L428 161L432 165L424 166Q427 193 413 254Q436 240 429 269L427 298L423 305Q423 333 404 329L401 326Q393 373 394 386Q401 387 406 402L415 403L454 444Q498 466 605 506L606 583Z"/>
+    <linearGradient id="wall" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#12414e"/><stop offset=".53" stop-color="#285668"/><stop offset="1" stop-color="#102132"/>
+    </linearGradient>
+    <pattern id="blinds" patternUnits="userSpaceOnUse" width="620" height="87" patternTransform="rotate(18)">
+      <rect width="620" height="53" fill="#060f24" opacity=".49"/>
+      <rect width="620" y="54" height="3" fill="#3c9393" opacity=".49"/>
+    </pattern>
+    <pattern id="lines" patternUnits="userSpaceOnUse" width="5" height="6" patternTransform="rotate(-40)">
+      <rect width="1" height="6" fill="#446780"/>
+    </pattern>
+    <clipPath id="mask"><use xlink:href="#profile"/></clipPath>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#478287"/><stop offset=".44" stop-color="#111522"/><stop offset=".61" stop-color="#23121e"/><stop offset="1" stop-color="#d45258"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#mask)">
+    <!-- A drawn lapel continues the dark suit across the phone in the crop. -->
+    <path fill="#15141e" d="M48 620 93 516 217 451 241 403Q263 424 328 417L345 414 351 430Q400 397 395 381L409 400 427 411 474 451 623 500 613 620Z"/>
+    <path fill="#0f0e1a" d="M218 509 235 470Q365 471 397 388L409 408Q383 455 365 468L420 438 307 586H189Z"/>
+    <path fill="#090b12" d="M240 405Q264 424 331 417L338 423Q328 438 295 442Q377 434 397 384L403 401Q347 475 226 452Z"/>
+    <path fill="#292332" d="M230 433 239 464 278 492 241 459 236 441Z"/>
+    <path fill="#292436" d="m409 405-62 175 41 7 95-123-44 16 17-38z"/>
+    <path fill="#15121d" d="m410 405-33 164 93-102-40 22 23-53z"/>
+    <path fill="#110e19" d="m484 462-7 12-71 109h209l-8-79-118-54z"/>
+    <path fill="#322436" d="m474 460 31 6 48 36-67-26-78 104 61-99-37 6z"/>
+    <path fill="#191725" d="M224 424Q205 436 106 505L75 580H252L219 499 237 489Z"/>
+    <path fill="#272637" d="M222 422 189 463 191 471 156 472 232 548 193 481 218 478Z"/>
+    <path d="M220 426 211 465 226 488 202 488 250 571 177 479 202 476 187 464Z" fill="#10111a"/>
+    <path d="M408 406 345 582M449 457 427 490 469 474 397 580M185 464 162 475 246 579" stroke="#080911" stroke-width="5" fill="none"/>
+    <path d="m493 466 71 36 27 16 15 28v-40z" fill="#ab3e4a"/>
+    <path fill="url(#lines)" opacity=".5" d="M86 574 99 522 167 482 137 509 145 535 113 554 116 515ZM429 490L373 561 467 480Z"/>
+    <path d="M246 394Q214 370 213 318M399 166Q395 116 351 101M206 202Q198 178 218 152" fill="none" stroke="#131322" stroke-width="3" opacity=".54"/>
+  </g>
+  <mask id="surround" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="580">
+    <rect width="600" height="580" fill="white"/><use xlink:href="#profile" fill="black"/>
+  </mask>
+  <g mask="url(#surround)">
+    <rect width="600" height="580" fill="url(#wall)"/>
+    <rect width="600" height="580" fill="url(#blinds)"/>
+  </g>
+  <use xlink:href="#profile" fill="none" stroke="#0b111f" stroke-width="5"/>
+  <use xlink:href="#profile" fill="none" stroke="url(#edge)" stroke-width="3.2"/>
+</svg>

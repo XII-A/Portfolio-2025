@@ -6,6 +6,7 @@
 # compiled output
 dist
 tmp
+/references/nocturne/
 /out-tsc
 
 # dependencies

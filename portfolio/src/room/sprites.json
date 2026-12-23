@@ -1,0 +1,62 @@
+{
+    "Lamp": {
+        "left": -112.7,
+        "top": -424,
+        "width": 372.7,
+        "height": 442
+    },
+    "LampOff": {
+        "left": -112.7,
+        "top": -381.3,
+        "width": 289.3,
+        "height": 399.3
+    },
+    "Phone": {
+        "left": -160.3,
+        "top": -163.3,
+        "width": 362.7,
+        "height": 200.7
+    },
+    "Books": {
+        "left": -160,
+        "top": -166.7,
+        "width": 362,
+        "height": 194
+    },
+    "Mug": {
+        "left": -67.3,
+        "top": -102,
+        "width": 166,
+        "height": 113.3
+    },
+    "MugOff": {
+        "left": -67.3,
+        "top": -102,
+        "width": 166,
+        "height": 113.3
+    },
+    "Files": {
+        "left": -156.7,
+        "top": -57.3,
+        "width": 347.3,
+        "height": 84.7
+    },
+    "PictureLight": {
+        "left": -302,
+        "top": -39.3,
+        "width": 604,
+        "height": 102
+    },
+    "Cabinet": {
+        "left": -523.2,
+        "top": -1050.5,
+        "width": 534,
+        "height": 1240.1
+    },
+    "Window": {
+        "left": -10.4,
+        "top": -1045.7,
+        "width": 632.5,
+        "height": 1224.7
+    }
+}

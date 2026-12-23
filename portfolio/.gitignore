@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+playwright-report/
+test-results/
+art-source/desk.source.glb
 *.local
 
 # Editor directories and files
