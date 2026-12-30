@@ -1,9 +1,13 @@
+:root {
+    --scene-width: 100vw;
+}
 .room {
     --art-width: min(max(100vw, 177.78vh), 215vh);
     position: fixed;
     inset: 0;
     overflow: hidden;
     isolation: isolate;
+    pointer-events: none;
     background: var(--bg);
 }
 @keyframes daylight {
@@ -27,12 +31,29 @@
     mask-image: linear-gradient(90deg, transparent, #000 8%);
 }
 .still,
+.sunprint,
 .backdrop canvas {
     display: block;
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+}
+/* The visible half holds the resting light. WebGL reads the three
+   shadow changes in the other half when it takes over the scene. */
+.sunprint {
+    clip-path: inset(0 53% 0 0);
+    mix-blend-mode: screen;
+    transition: opacity 0.32s ease-out;
+}
+.backdrop[data-unlit] .sunprint {
+    opacity: 0;
+    transition: none;
+}
+@supports (mix-blend-mode: plus-lighter) {
+    .sunprint {
+        mix-blend-mode: plus-lighter;
+    }
 }
 .backdrop canvas {
     opacity: 0;
@@ -47,14 +68,45 @@
     inset: 0;
     pointer-events: none;
     background:
-        linear-gradient(90deg, #070b0da1 0%, #070b0d5b 27%, #070b0b04 47%, transparent 75%, #1515105e 95%, #100e0b9b),
+        linear-gradient(90deg, #060a0e86 0%, #070a0d64 30%, #070b0b04 47%, transparent 75%, #1515105e 95%, #100e0b9b),
         linear-gradient(0deg, #06080a7d, transparent 24%, transparent 86%, #1a16141c);
+}
+/* On ultrawide screens keep the reading column on the illuminated wall.
+   Let the extra space fall into shadow on both sides of the room. */
+@media (aspect-ratio > 43/20) and (min-width: 1051px) {
+    :root {
+        --scene-width: min(100vw, max(215vh, 1400px));
+        --side: calc((100vw - var(--scene-width)) / 2);
+    }
+    .room {
+        --art-width: var(--scene-width);
+        inset-inline: var(--side);
+        --falloff: min(8%, var(--side));
+        mask-image: linear-gradient(
+            90deg,
+            transparent,
+            #000 var(--falloff),
+            #000 calc(100% - var(--falloff)),
+            transparent
+        );
+    }
+    .backdrop {
+        left: 0;
+    }
+    .portfolio {
+        margin-left: var(--side);
+    }
 }
 @media (min-width: 560px) and (max-aspect-ratio: 7/5) {
     .room::after {
         background:
             linear-gradient(90deg, #0a0d0ec7, #0c0d0c67 34%, transparent 50%, transparent 77%, #15141164),
             linear-gradient(0deg, #06080a7d, transparent 25%);
+    }
+}
+@media (min-width: 760px) and (max-height: 480px) and (aspect-ratio > 7/5) {
+    .room::after {
+        background: linear-gradient(90deg, #090c0e8b, #0d0c0c78 36%, transparent 52%, transparent 80%, #15141164);
     }
 }
 @media (min-width: 560px) and (max-width: 759px) and (aspect-ratio>1/1) {
@@ -69,13 +121,13 @@
     /* Give the window the space left above the content. The light still extends
        behind the text, and short screens keep enough of the scene to scroll. */
     body {
+        --overlap: min(72vw, 29rem);
         display: flex;
         flex-direction: column;
         min-height: 100svh;
     }
     .room {
         --art-width: 100vw;
-        --overlap: min(72vw, 29rem);
         position: relative;
         inset: auto;
         flex: 1 0 calc(min(54vw, 25svh) + var(--overlap));
@@ -90,14 +142,17 @@
         transform: none;
         mask-image: none;
     }
+    .sunprint {
+        clip-path: inset(52% 0 0 0);
+    }
     .room::after {
         background:
             linear-gradient(
                 0deg,
-                var(--bg),
-                #0c0b0ab8 calc(var(--overlap) * 0.4),
-                #0c0b0a8f calc(var(--overlap) * 0.9),
-                #0c0b0a8f calc(var(--overlap) + 2vw),
+                var(--fade, var(--bg)),
+                #0c0b0a9e calc(var(--overlap) * 0.4),
+                #0c0b0aa1 calc(var(--overlap) * 0.9),
+                #0c0b0a9e calc(var(--overlap) + 2vw),
                 transparent calc(var(--overlap) + 28vw)
             ),
             linear-gradient(270deg, #0d0e1032, transparent 12%);

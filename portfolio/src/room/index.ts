@@ -15,7 +15,9 @@ async function cachedPhoto(src: string) {
 // Keep the photograph in the DOM. It is also the reduced-motion and WebGL fallback.
 export function setupRoom(reduced: MediaQueryList) {
     const stage = document.querySelector<HTMLElement>('.backdrop')!
-    const still = stage.querySelector('img')!
+    const still = stage.querySelector<HTMLImageElement>('.still')!
+    const sunprint = stage.querySelector<HTMLImageElement>('.sunprint')!
+    const portfolio = document.querySelector<HTMLElement>('.portfolio')!
     const portrait = matchMedia(stage.querySelector('source')!.media)
     const canvas = document.createElement('canvas')
     const layers = new Map<string, Promise<Blob>>()
@@ -39,6 +41,15 @@ export function setupRoom(reduced: MediaQueryList) {
             canvas.width = width
             canvas.height = height
         }
+    }
+
+    // The projected paint and the photograph use the same crop, including
+    // the changing amount of wall above the introduction on a phone.
+    function alignPaint() {
+        const frame = stage.getBoundingClientRect()
+        const page = portfolio.getBoundingClientRect()
+        const origin = `${frame.left - page.left}px ${frame.top - page.top}px`
+        portfolio.style.setProperty('--paint-frame', `${origin} / ${frame.width}px ${frame.height}px`)
     }
 
     function tick(now: number) {
@@ -93,7 +104,7 @@ export function setupRoom(reduced: MediaQueryList) {
             photo = await cachedPhoto(src)
             if (!room || still.currentSrc !== src || tall !== portrait.matches || reduced.matches || lost) return
             size()
-            room.setView(photo ?? still, detail, tall)
+            room.setView(photo ?? still, detail, sunprint, tall)
             painted = src
             sync()
         } catch (error) {
@@ -111,8 +122,14 @@ export function setupRoom(reduced: MediaQueryList) {
         last = 0
         // A <picture> may still be loading the new view when an orientation change fires.
         if (still.complete) stage.removeAttribute('data-loading')
-        const ready =
-            still.complete && still.naturalWidth > 0 && portrait.matches === still.naturalWidth < still.naturalHeight
+        const ready = [still, sunprint].every(
+            (image) =>
+                image.complete &&
+                image.naturalWidth > 0 &&
+                portrait.matches === image.naturalWidth < image.naturalHeight
+        )
+        // Never show the data half of the old lighting map while rotating.
+        stage.toggleAttribute('data-unlit', !ready)
         if (!ready || reduced.matches || lost || painted !== still.currentSrc) canvas.removeAttribute('data-ready')
         if (!ready || !onScreen || reduced.matches || document.hidden || lost) return
         if (!started) {
@@ -141,10 +158,26 @@ export function setupRoom(reduced: MediaQueryList) {
     })
     still.addEventListener('load', sync)
     still.addEventListener('error', sync)
+    sunprint.addEventListener('load', sync)
+    sunprint.addEventListener('error', sync)
     portrait.addEventListener('change', sync)
     reduced.addEventListener('change', sync)
     document.addEventListener('visibilitychange', sync)
-    new ResizeObserver(size).observe(stage)
+    const layout = new ResizeObserver(() => {
+        size()
+        alignPaint()
+    })
+    layout.observe(stage)
+    layout.observe(portfolio)
+    layout.observe(stage.parentElement!)
+    // The landscape camera stays fixed on short, scrollable screens.
+    window.addEventListener(
+        'scroll',
+        () => {
+            if (!portrait.matches) alignPaint()
+        },
+        { passive: true }
+    )
     new IntersectionObserver((entries) => {
         onScreen = entries[0]!.isIntersecting
         sync()

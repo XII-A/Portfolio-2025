@@ -17,13 +17,13 @@
     --sun: #ffdda1;
     --ease: cubic-bezier(0.2, 0.73, 0.23, 1);
     --ease-out: cubic-bezier(0.21, 0.9, 0.3, 1);
-    --gutter: clamp(40px, 6vw, 176px);
+    --gutter: clamp(40px, var(--scene-width) * 0.06, 176px);
     --inset: max(var(--gutter), env(safe-area-inset-left, 0px));
     --edge: clamp(32px, 8.6svh, 124px);
-    --column: min(35.5vw, 29rem);
-    --title: clamp(1.54rem, 2.26vw, 2.24rem);
+    --column: min(var(--scene-width) * 0.355, 29rem);
+    --title: clamp(1.54rem, var(--scene-width) * 0.0226, 2.24rem);
     font:
-        445 clamp(0.95rem, 1.13vw, 1.125rem) / 1.47 'Instrument Sans',
+        445 clamp(0.95rem, var(--scene-width) * 0.0113, 1.125rem) / 1.47 'Instrument Sans',
         Arial,
         sans-serif;
     letter-spacing: -0.008em;
@@ -459,14 +459,13 @@ h1 {
     opacity: 1;
     transform: translate(-50%, 0);
 }
-/* Animate lettering itself so the marks and the sunlight behind each label stay independent. */
+/* The lettering comes into view in place, as the room brightens. */
 .intro > *,
-.bio,
+.overview,
 .work h2,
 .project :is(img, .project-title, .project-subtitle, .project-copy, svg),
 .links {
-    translate: 0 0;
-    animation: arrive 0.68s var(--ease) backwards;
+    animation: arrive 0.85s var(--ease) backwards;
 }
 .intro h1 {
     animation-delay: 0.12s;
@@ -474,7 +473,7 @@ h1 {
 .intro p {
     animation-delay: 0.165s;
 }
-.bio {
+.overview {
     animation-delay: 0.21s;
 }
 .work h2 {
@@ -489,8 +488,7 @@ h1 {
 @keyframes arrive {
     from {
         opacity: 0;
-        translate: 0 7px;
-        filter: var(--mark-filter,) blur(3px);
+        filter: var(--mark-filter,) blur(1.5px);
     }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -514,46 +512,72 @@ h1 {
         transform: translate(2px, -2px);
     }
 }
+/* A coat of pale paint, with the room and airborne light composited in front.
+   Black contributes no light. Only the letters, marks and focus rings reflect
+   the pigment map, so a passing shaft stays continuous across their edges. */
 @supports (mix-blend-mode: plus-lighter) {
-    .intro h1,
-    .intro p,
-    .project-title,
-    .overview > *,
-    .project-copy,
-    .project-subtitle {
-        mix-blend-mode: plus-lighter;
-        text-shadow: none;
-    }
-    .intro h1 {
-        color: #ede8e1;
-    }
-    .project {
-        color: #ded8ce;
-    }
-    .intro p {
-        color: #adaaa6;
-    }
-    .intro p span {
-        color: #e0d3bd;
-    }
-    .overview > *,
-    .project-copy {
-        color: #bdbbb7;
-    }
-    .bio a,
-    .preview strong {
-        color: #e8e6e0;
-    }
-    .with-previews .project-subtitle {
-        color: #aca9a5;
-    }
-    .with-previews .project[data-active] .project-subtitle {
-        color: #cdcac7;
-    }
-    @media (hover: hover) and (pointer: fine) {
-        .bio a:hover {
-            color: #efc68e;
+    @media (prefers-contrast: no-preference) and (forced-colors: none) {
+        body {
+            background: #000;
         }
+        .room {
+            z-index: 2;
+            mix-blend-mode: plus-lighter;
+        }
+        .portfolio {
+            isolation: isolate;
+            background: #000;
+            text-shadow: none;
+            --white: #fffaf1;
+            --ink: #fff9ed;
+            --text: #ede9e1;
+            --muted: #dfdbd2;
+            --sun: #ffd68c;
+            --paint: url('/room/pigment.webp');
+        }
+        .portfolio::after {
+            content: '';
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: #c0beba var(--paint) var(--paint-frame, 0 0 / 0 0) no-repeat;
+            mix-blend-mode: multiply;
+        }
+        .intro h1 {
+            font-weight: 585;
+        }
+        .intro p {
+            color: #e0dcd5;
+        }
+        .project {
+            color: #f7f2e8;
+        }
+        .with-previews .project-subtitle {
+            font-weight: 465;
+        }
+        .links a {
+            color: #e2ded6;
+        }
+        @media (max-width: 559px), (max-aspect-ratio: 1/1) {
+            .room {
+                --fade: #000;
+            }
+            .portfolio {
+                --paint: url('/room/pigment-tall.webp');
+                background: linear-gradient(0deg, #110f0e, #110f0e calc(100% - var(--overlap)), #000);
+            }
+        }
+    }
+}
+@media (prefers-contrast: more) {
+    .room {
+        opacity: 0.48;
+    }
+}
+@media (forced-colors: active) {
+    .room {
+        visibility: hidden;
     }
 }
 @media (max-width: 1050px) {

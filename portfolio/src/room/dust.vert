@@ -16,7 +16,10 @@ void main(){
     p.y+=8.*cos(time*.45+seed*40.)+5.*sin(seed*86.+time*.62);
     gl_Position=project(p);
     vec2 screen=(gl_Position.xy/gl_Position.w*vec2(.5,-.5)+.5)*frame;
-    float sunlit=min(1.,beams(screen).y*(frame.x<frame.y?2.4:1.72));
+    // Motes glow briefly as they pass between a sunlit word and the window.
+    float shaft=beams(screen).y*(frame.x<frame.y?2.4:1.72);
+    float incident=onSurface(screen/frame).r;
+    float sunlit=min(1.,max(shaft,incident*2.15));
     vec2 edge=vec2((p.x+.5*frame.x)/span,p.y/frame.y+.5);
     float within=smoothstep(0.,.08,min(min(edge.x,1.-edge.x),min(edge.y,1.-edge.y)));
     opacity=(.042+.49*sunlit)*within*(.67+.33*sin(time*.86+seed*123.));

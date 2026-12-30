@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+from math import cos, pi, radians
 from pathlib import Path
 
 import bpy
@@ -12,7 +13,7 @@ if not bpy.app.background:
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("view", choices=("landscape", "portrait"))
-parser.add_argument("layer", choices=("behind", "coverage", "shadows", "rays", "floor"))
+parser.add_argument("layer", choices=("behind", "coverage", "shadows", "rays", "floor", "paint", "sunprint"))
 parser.add_argument("--optix", action="store_true")
 parser.add_argument("--output", type=Path)
 parser.add_argument("--input", type=Path)
@@ -110,11 +111,15 @@ def shadows():
         bpy.ops.render.render(write_still=True)
 
 
+def near_panel(obj):
+    return obj.name != "Right voile" and not obj.name.endswith((".002", ".003"))
+
+
 def linen_casters():
     # Keep the visible curtains fixed and move just the near panel's shadow.
     group = []
     for obj in fabric:
-        if obj.name == "Right voile" or obj.name.endswith((".002", ".003")):
+        if not near_panel(obj):
             continue
         cast = obj.copy()
         scene.collection.objects.link(cast)
@@ -146,14 +151,10 @@ def floor():
         bpy.ops.render.render(write_still=True)
 
 
-def rays():
-    # Sample the light scattered in the air at three curtain positions. Moving
-    # only the shadow caster leaves the camera and the visible cloth registered.
-    render.resolution_x, render.resolution_y = (400, 640) if portrait else (800, 450)
-    render.border_min_x = render.border_min_y = 0
-    render.border_max_x = 0.85 if portrait else 0.62
+def single_scatter(samples):
+    # Isolate one lighting contribution without extra reflections or color grading.
     render.image_settings.color_depth = "16"
-    scene.cycles.samples = 76
+    scene.cycles.samples = samples
     scene.cycles.max_bounces = 1
     scene.cycles.diffuse_bounces = 0
     scene.cycles.glossy_bounces = 0
@@ -165,6 +166,136 @@ def rays():
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     scene.view_settings.exposure = 0
+
+
+def paint():
+    # The letters are still HTML. This pass measures how a coat of pale paint
+    # catches raking light on the actual surface, without the room's haze.
+    single_scatter(12)
+    render.resolution_x, render.resolution_y = (900, 1440) if portrait else (1920, 1080)
+    render.border_min_x = render.border_min_y = 0
+    render.border_max_x = 1 if portrait else 0.51
+    render.border_max_y = 0.72 if portrait else 1
+    for node in scene.compositing_node_group.nodes:
+        if node.type == "GLARE":
+            node.mute = True
+    for obj in scene.objects:
+        if obj.type != "CAMERA":
+            obj.hide_render = not (
+                obj.name in ("Left of window", "Under window", "Over window", "Right of window")
+                or obj.name.startswith("Quarter sawn plank")
+            )
+    for name in ("Lime plaster", "Oiled floor"):
+        material = bpy.data.materials.get(name)
+        if not material:
+            continue
+        tree = material.node_tree
+        surface = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+        pigment = surface.inputs["Base Color"]
+        coat = tree.nodes.new("ShaderNodeMixRGB")
+        coat.inputs[0].default_value = 0.68
+        coat.inputs[2].default_value = (0.79, 0.79, 0.79, 1.0)
+        tree.links.new(pigment.links[0].from_socket, coat.inputs[1])
+        tree.links.new(coat.outputs[0], pigment)
+        for node in tree.nodes:
+            if node.type == "NORMAL_MAP":
+                node.inputs["Strength"].default_value = 0.75
+        surface.inputs["Specular IOR Level"].default_value = 0
+
+    for direction, power in (
+        ((1.608, -0.29, 0.733), 1.15 if portrait else 5.9),
+        ((0.15, -1, 0.45), 0.47 if portrait else 0.31),
+    ):
+        lamp = bpy.data.lights.new("Raking light", "SUN")
+        lamp.angle = radians(4.5)
+        lamp.energy = power
+        source = bpy.data.objects.new(lamp.name, lamp)
+        scene.collection.objects.link(source)
+        source.rotation_euler = (-Vector(direction)).to_track_quat("-Z", "Y").to_euler()
+    bpy.ops.render.render(write_still=True)
+
+
+def sunprint():
+    # Read direct sun on a white receiver a little way inside the window.
+    # Its orthographic image can be projected onto either reading surface
+    # without moving the room camera or baking letters into the scene.
+    single_scatter(52)
+    scene.cycles.use_denoising = True
+    scene.world = None
+    render.use_compositing = False
+    render.use_border = False
+    render.resolution_x, render.resolution_y = 640, 896
+    render.resolution_percentage = 100
+    ray = Vector((0.58, 1, 0.63) if portrait else (1.18, 1, 0.725))
+    for obj in scene.objects:
+        if obj.type == "LIGHT":
+            obj.hide_render = obj.data.type != "SUN"
+        if obj.name in ("Air in room", "floor", "ceiling", "rear wall") or obj.name.startswith("Quarter sawn plank"):
+            obj.hide_render = True
+    source = scene.objects["First light"]
+    source.rotation_euler = (-ray).to_track_quat("-Z", "Y").to_euler()
+    source.data.angle = radians(0.79 if portrait else 1.12)
+    source.data.energy = pi * ray.length * 0.97
+    source.data.color = (1, 1, 1)
+
+    center = Vector((0.69, 0.195, 1.7735)) - 0.97 * ray
+    bpy.ops.mesh.primitive_plane_add(size=5, location=center, rotation=(-pi / 2, 0, 0))
+    matte = bpy.data.materials.new("White receiver")
+    matte.use_nodes = True
+    tree = matte.node_tree
+    diffuse = tree.nodes.new("ShaderNodeBsdfDiffuse")
+    diffuse.inputs[0].default_value = (1, 1, 1, 1)
+    output_node = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+    tree.links.new(diffuse.outputs[0], output_node.inputs[0])
+    bpy.context.object.data.materials.append(matte)
+    camera = scene.camera
+    camera.data.dof.use_dof = False
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = 2.1
+    camera.data.clip_start = 0.004
+    camera.location = center + Vector((0, 0.05, 0))
+    camera.rotation_euler = Vector((0, -1, 0)).to_track_quat("-Z", "Y").to_euler()
+
+    # Pivot the linen at the rail and turn each leaf about its own stalk.
+    # The sash and all of its shadows remain registered across the four poses.
+    curtain = [(o, o.matrix_world.copy()) for o in fabric if near_panel(o)]
+    foliage = []
+    for obj in scene.objects:
+        if obj.name.partition(".")[0] != "Ivy":
+            continue
+        stem = scene.objects[obj.name.replace("Ivy", "Stem")]
+        origin = stem.matrix_world @ stem.data.splines[0].bezier_points[-1].co
+        axis = (obj.matrix_world @ obj.data.vertices[-8].co - origin).normalized()
+        index = int(obj.name.partition(".")[2] or "0")
+        strength = (0.94 if obj.name in loose else 0.62) * (0.92 + 0.18 * cos(51 * index))
+        foliage.append((obj, origin, axis, obj.matrix_world.copy(), strength, 1 if index % 2 else -1))
+
+    rail = Matrix.Translation((0, 0, 2.74))
+    normal = Vector((0, -1, 0))
+    for pose in range(4):
+        t = pose / 3
+        for obj, initial in curtain:
+            obj.matrix_world = rail @ Matrix.Rotation(0.025 * t, 4, "Y") @ rail.inverted() @ initial
+        for obj, base, axis, initial, strength, sign in foliage:
+            tilt = t * strength
+            obj.matrix_world = (
+                Matrix.Translation(base)
+                @ Matrix.Rotation(-0.152 * tilt, 4, normal)
+                @ Matrix.Rotation(0.166 * tilt, 4, normal.cross(axis).normalized())
+                @ Matrix.Rotation(-0.29 * tilt * sign, 4, axis)
+                @ Matrix.Translation(-base)
+                @ initial
+            )
+        render.filepath = str(output / f"{args.view}-sunprint-{pose}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def rays():
+    # Moving just the shadow caster leaves the camera and the visible cloth registered.
+    single_scatter(76)
+    render.resolution_x, render.resolution_y = (400, 640) if portrait else (800, 450)
+    render.border_min_x = render.border_min_y = 0
+    render.border_max_x = 0.85 if portrait else 0.62
     # Separate the shafts into channels to preserve the finer penumbrae.
     channels = (0, 1, 2, 2, 0) if portrait else (0, 1, 2, 2)
     for obj in scene.objects:
@@ -194,6 +325,10 @@ def rays():
 
 if args.layer == "rays":
     rays()
+elif args.layer == "paint":
+    paint()
+elif args.layer == "sunprint":
+    sunprint()
 elif args.layer == "floor":
     floor()
 elif args.layer == "shadows":

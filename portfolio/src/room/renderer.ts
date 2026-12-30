@@ -50,6 +50,7 @@ async function material(gl: GL, vertex: string, fragment: string) {
         drift = uniform('drift')
     gl.uniform1i(uniform('morning'), 0)
     gl.uniform1i(uniform('reveal'), 1)
+    gl.uniform1i(uniform('sunprint'), 2)
     const frame = uniform('frame'),
         lens = uniform('lens')
     return (view: View, air: Air) => {
@@ -150,6 +151,7 @@ export async function renderer(canvas: HTMLCanvasElement) {
     ])
     const photo = gl.createTexture()!
     const reveal = gl.createTexture()!
+    const lightMap = gl.createTexture()!
     const models = new Map<View, ReturnType<typeof surfaces>>()
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.enable(gl.BLEND)
@@ -157,10 +159,11 @@ export async function renderer(canvas: HTMLCanvasElement) {
     const air: Air = { time: 0, pressure: 0, travel: 0, spill: 0, rays: new Float32Array(6) }
     let view = landscapeView
     return {
-        setView(still: TexImageSource, behind: TexImageSource, portrait: boolean) {
+        setView(still: TexImageSource, behind: TexImageSource, sunprint: TexImageSource, portrait: boolean) {
             view = portrait ? portraitView : landscapeView
             texture(gl, photo, 0, still)
             texture(gl, reveal, 1, behind)
+            texture(gl, lightMap, 2, sunprint)
             if (!models.has(view)) models.set(view, surfaces(gl, view))
         },
         draw(dt: number) {

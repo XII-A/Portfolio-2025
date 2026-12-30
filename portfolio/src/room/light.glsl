@@ -2,6 +2,7 @@
 precision highp float;
 uniform sampler2D morning;
 uniform sampler2D reveal;
+uniform sampler2D sunprint;
 uniform float time;
 uniform float breeze;
 uniform float pixels;
@@ -72,11 +73,27 @@ vec2 beams(vec2 p) {
     return edge*vec2(scatter(p).r,incident);
 }
 
+// Direct light on the reading surface. Keep the sill and sash fixed while
+// the linen and ivy interrupt the light through individual panes.
+vec3 onSurface(vec2 uv) {
+    bool tall=frame.x<frame.y;
+    if(tall ? uv.y<.52 : uv.x>.47) return vec3(0.);
+    vec3 rest=textureLod(sunprint,uv,0.).rgb;
+    vec2 offset=tall ? vec2(0.,-.5) : vec2(.5,0.);
+    vec3 change=textureLod(sunprint,uv+offset,0.).rgb-128./255.;
+    float leaf=.13+.79*breeze+.075*sin(time*2.7+2.8);
+    float cloth=clamp(-apertures[1].x/(tall?8.:12.),0.,1.);
+    float fabric=tall ? 1.-smoothstep(.08,.42,uv.x) : 1.-smoothstep(.14,.25,uv.x);
+    float pose=smoothstep(0.,.84,time)*clamp(mix(leaf,cloth,fabric),0.,1.);
+    float delta=.5*dot(change,clamp(3.*pose-vec3(0.,1.,2.),0.,1.));
+    return max(vec3(0.),rest+vec3(1.,.747,.482)*delta);
+}
+
 vec3 daylight(vec2 p,vec3 base,float coverage) {
     vec2 sun=beams(p);
     float light=(sun.y-sun.x)*(frame.x<frame.y?.56:.47)+.026*sun.x;
     base+=vec3(1.,.824,.56)*light*coverage;
     vec2 uv=p/frame;
     float nearWindow=frame.x<frame.y ? 1.-smoothstep(.28,.78,uv.y) : smoothstep(.42,.56,uv.x);
-    return base*(1.+nearWindow*spill);
+    return base*(1.+nearWindow*spill)+onSurface(uv)*coverage;
 }

@@ -8,6 +8,11 @@ async function checkView(page: Page, width: number, height: number, portrait: bo
         .poll(() => image.evaluate((element: HTMLImageElement) => element.currentSrc))
         .toContain(portrait ? '/room/first-light-tall.webp' : '/room/first-light.webp')
     await image.evaluate((element: HTMLImageElement) => element.decode())
+    const light = page.locator('.sunprint')
+    await expect
+        .poll(() => light.evaluate((element: HTMLImageElement) => element.currentSrc))
+        .toContain(portrait ? '/room/sunprint-tall.webp' : '/room/sunprint.webp')
+    await expect(light).toHaveCSS('opacity', '1')
     const ratio = portrait ? 0.625 : 16 / 9
     const bounds = await image.boundingBox()
     expect(bounds!.width / bounds!.height).toBeCloseTo(ratio, 2)
@@ -24,7 +29,7 @@ test.describe('touch screens', () => {
         })
         await page.goto('/')
         await checkView(page, 390, 844, true)
-        expect(requests.some((url) => url.endsWith('/first-light.webp'))).toBeFalsy()
+        expect(requests.some((url) => url.endsWith('/first-light.webp') || url.endsWith('/sunprint.webp'))).toBeFalsy()
         expect(requests.some((url) => url.includes('/room/breeze'))).toBeFalsy()
         await checkView(page, 844, 390, false)
         await checkView(page, 768, 1024, true)
@@ -41,6 +46,33 @@ test.describe('touch screens', () => {
             expect((await row.locator('.project-title').boundingBox())!.height).toBeLessThan(24)
         }
     })
+})
+
+test('rotating while the light map loads never exposes its data to the reader', async ({ page }) => {
+    await page.goto('/')
+    const light = page.locator('.sunprint')
+    await expect(light).toHaveCSS('opacity', '1')
+    let release!: () => void
+    const hold = new Promise<void>((resolve) => {
+        release = resolve
+    })
+    await page.route('**/room/sunprint-tall.webp', async (route) => {
+        await hold
+        await route.continue()
+    })
+    try {
+        const pending = page.waitForRequest('**/room/sunprint-tall.webp')
+        await page.setViewportSize({ width: 390, height: 844 })
+        await pending
+        await expect(light).toHaveCSS('opacity', '0')
+        await expect(page.locator('.still')).toBeVisible()
+        await page.locator('.project button').first().click()
+        await expect(page.locator('.preview.visible strong')).toHaveText('Slick ERP')
+    } finally {
+        release()
+    }
+    await expect(light).toHaveCSS('opacity', '1')
+    await expect(page.locator('.preview.visible strong')).toHaveText('Slick ERP')
 })
 
 test('the first breeze moves the loose hem, then settles without disturbing the rail', () => {
@@ -210,21 +242,69 @@ test('projects are usable during a slow image load and without WebGL', async ({ 
 test('sunlight reaches the lettering while marks and hover targets stay independent', async ({ page }) => {
     await page.goto('/')
     const row = page.locator('[data-project=riwaq]')
+    const room = page.locator('.room')
     const supportsBlend = await page.evaluate(() => CSS.supports('mix-blend-mode', 'plus-lighter'))
-    const blend = supportsBlend ? 'plus-lighter' : 'normal'
-    for (const text of [
-        page.locator('.intro h1'),
-        page.locator('.bio'),
-        row.locator('.project-title'),
-        row.locator('.project-subtitle')
-    ]) {
-        await expect(text).toHaveCSS('mix-blend-mode', blend)
-    }
+    await expect(room).toHaveCSS('pointer-events', 'none')
+    await expect(room).toHaveCSS('mix-blend-mode', supportsBlend ? 'plus-lighter' : 'normal')
+    await expect(row.locator('.project-title')).toHaveCSS('mix-blend-mode', 'normal')
     await expect(row.locator('img')).toHaveCSS('mix-blend-mode', 'normal')
     const before = await row.boundingBox()
     await row.hover()
     await expect(row.locator('svg')).toHaveCSS('opacity', '1')
     expect(await row.boundingBox()).toEqual(before)
     await expect(page.locator('.preview.visible strong')).toHaveText('Riwaq Buildings')
-    await expect(page.locator('.preview.visible')).toHaveCSS('mix-blend-mode', blend)
+    await expect(page.locator('.preview.visible')).toHaveCSS('mix-blend-mode', 'normal')
+})
+
+test('the painted surface stays registered with both camera crops and a scrolled page', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    test.skip(!(await page.evaluate(() => CSS.supports('mix-blend-mode', 'plus-lighter'))), 'Uses solid colors')
+    const surface = page.locator('.portfolio')
+    for (const [width, height, paint] of [
+        [1440, 900, 'pigment.webp'],
+        [2560, 720, 'pigment.webp'],
+        [390, 844, 'pigment-tall.webp'],
+        [844, 390, 'pigment.webp']
+    ] as const) {
+        await page.setViewportSize({ width, height })
+        await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+        const title = await page.locator('.intro').boundingBox()
+        const scene = await page.locator('.backdrop').boundingBox()
+        expect(title!.x).toBeGreaterThanOrEqual(scene!.x)
+        await expect
+            .poll(() =>
+                surface.evaluate((el, file) => {
+                    const film = getComputedStyle(el, '::after')
+                    return [film.mixBlendMode, film.pointerEvents, film.backgroundImage.includes('/room/' + file)]
+                }, paint)
+            )
+            .toEqual(['multiply', 'none', true])
+        await expect
+            .poll(() =>
+                surface.evaluate((el) => {
+                    const image = document.querySelector('.backdrop')!.getBoundingClientRect()
+                    const ink = el.getBoundingClientRect()
+                    const style = getComputedStyle(el, '::after')
+                    const [x, y, w, h] = (style.backgroundPosition + ' ' + style.backgroundSize)
+                        .split(' ')
+                        .map(parseFloat)
+                    return Math.max(
+                        Math.abs(x! + ink.left - image.left),
+                        Math.abs(y! + ink.top - image.top),
+                        Math.abs(w! - image.width),
+                        Math.abs(h! - image.height)
+                    )
+                })
+            )
+            .toBeLessThan(1)
+    }
+})
+
+test('increased contrast preserves the solid type and project controls', async ({ page }) => {
+    await page.emulateMedia({ contrast: 'more' })
+    await page.goto('/')
+    await expect(page.locator('.room')).toHaveCSS('mix-blend-mode', 'normal')
+    await page.locator('.project').first().focus()
+    await expect(page.locator('.preview.visible strong')).toHaveText('Slick ERP')
 })
