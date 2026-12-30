@@ -1,17 +1,7 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import { tanstackRouter } from '@tanstack/router-plugin/vite'
-// https://vite.dev/config/
+
 export default defineConfig({
-    plugins: [
-        tanstackRouter({
-            target: 'react',
-            autoCodeSplitting: true,
-            routeFileIgnorePattern: 'components|form|utils|tabs|sections',
-            quoteStyle: 'double'
-        }),
-        tailwindcss(),
-        react()
-    ]
+    // Blender locks its working files while packing images on Windows.
+    server: { watch: { ignored: ['**/studio/output/**', '**/studio/materials/**'] } },
+    build: { target: 'es2022' }
 })

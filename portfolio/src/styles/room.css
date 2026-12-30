@@ -1,0 +1,171 @@
+.room {
+    --art-width: min(max(100vw, 177.78vh), 215vh);
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--bg);
+}
+@keyframes daylight {
+    from {
+        opacity: 0;
+    }
+}
+.backdrop[data-loading] {
+    opacity: 0;
+    animation: none;
+}
+.backdrop {
+    position: absolute;
+    pointer-events: none;
+    animation: daylight 1.3s ease-out backwards;
+    width: var(--art-width);
+    height: calc(var(--art-width) * 0.5625);
+    left: max(100vw - var(--art-width), min(0px, 46vw - var(--art-width) * 0.448));
+    top: 39%;
+    transform: translateY(-39%);
+    mask-image: linear-gradient(90deg, transparent, #000 8%);
+}
+.still,
+.backdrop canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.backdrop canvas {
+    opacity: 0;
+}
+.backdrop canvas[data-ready] {
+    opacity: 1;
+    transition: opacity 0.42s ease-in;
+}
+.room::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, #070b0da1 0%, #070b0d5b 27%, #070b0b04 47%, transparent 75%, #1515105e 95%, #100e0b9b),
+        linear-gradient(0deg, #06080a7d, transparent 24%, transparent 86%, #1a16141c);
+}
+.scene-controls {
+    position: absolute;
+    z-index: 1;
+    right: max(3.5vw, 28px, env(safe-area-inset-right));
+    bottom: max(4vh, 32px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+}
+.scene-controls button {
+    width: 44px;
+    height: 44px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: #f6ecdbcd;
+    font-size: 20px;
+}
+.sound svg {
+    filter: drop-shadow(0 1px 3px #100c0aba);
+}
+.sound path {
+    transform-origin: center;
+    transition: transform 0.28s var(--ease-out);
+}
+.sound[aria-pressed='false'] path {
+    transform: scaleY(0.67);
+}
+.sound[aria-busy] {
+    cursor: progress;
+}
+.sound[data-playing] {
+    color: var(--sun);
+}
+.sound[data-playing] path {
+    animation: soundbar 0.87s ease-in-out infinite alternate;
+}
+.sound[data-playing] path:nth-child(2) {
+    animation-delay: -0.41s;
+}
+.sound[data-playing] path:nth-child(3) {
+    animation-delay: -0.88s;
+    animation-duration: 0.68s;
+}
+.sound[data-playing] path:nth-child(4) {
+    animation-delay: -0.57s;
+    animation-duration: 0.59s;
+}
+.sound[data-playing] path:nth-child(5) {
+    animation-delay: -0.2s;
+}
+@keyframes soundbar {
+    from {
+        transform: scaleY(0.31);
+    }
+    to {
+        transform: scaleY(1.1);
+    }
+}
+.notice {
+    position: fixed;
+    bottom: 3vh;
+    inset-inline: 0;
+    text-align: center;
+    color: var(--ink);
+    pointer-events: none;
+}
+@media (hover: hover) {
+    .scene-controls button:hover {
+        color: var(--white);
+    }
+}
+@media (min-width: 600px) and (max-aspect-ratio: 7/5) {
+    .room::after {
+        background:
+            linear-gradient(90deg, #0a0d0ec7, #0c0d0c67 34%, transparent 50%, transparent 77%, #15141164),
+            linear-gradient(0deg, #06080a7d, transparent 25%);
+    }
+}
+@media (min-width: 600px) and (max-width: 759px) and (aspect-ratio>1/1) {
+    .backdrop {
+        left: calc(52vw - var(--art-width) * 0.448);
+    }
+    .room::after {
+        background: linear-gradient(90deg, #090c0ec2, #100d0b66 43%, transparent 62%, transparent 80%, #15141164);
+    }
+}
+@media (max-width: 599px), (max-aspect-ratio: 1/1) {
+    :root {
+        --fold: clamp(61vw, 51svh, 88vw);
+    }
+    .room {
+        position: absolute;
+        height: calc(var(--fold) + 72vw);
+        --art-width: 100vw;
+    }
+    .backdrop {
+        top: calc(var(--fold) - 88vw);
+        left: 0;
+        height: 160vw;
+        transform: none;
+        mask-image: none;
+    }
+    .room::after {
+        background:
+            linear-gradient(0deg, var(--bg), #0c0b0ab8 29vw, #0c0b0a8f 65vw, #0c0b0a8f 74vw, transparent 100vw),
+            linear-gradient(270deg, #0d0e1032, transparent 12%);
+    }
+    .scene-controls {
+        bottom: calc(72vw + 1.5vw);
+        right: calc(var(--gutter) - 10px);
+    }
+    .scene-controls [data-tip]::after {
+        bottom: auto;
+        top: 25%;
+        left: auto;
+        right: 100%;
+        transform: none;
+    }
+}

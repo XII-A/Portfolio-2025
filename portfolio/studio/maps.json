@@ -1,0 +1,70 @@
+{
+    "salt_rock_beach_sunrise_hdri_2k.exr": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/salt_rock_beach_sunrise_2k.exr",
+        "size": 24165801
+    },
+    "grey_plaster_02_Diffuse_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_diff_2k.jpg",
+        "size": 3305310
+    },
+    "grey_plaster_02_Rough_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_rough_2k.jpg",
+        "size": 2663781
+    },
+    "grey_plaster_02_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_nor_gl_2k.jpg",
+        "size": 2099645
+    },
+    "rough_wood_Diffuse_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_diff_2k.jpg",
+        "size": 2223327
+    },
+    "rough_wood_Rough_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_rough_2k.jpg",
+        "size": 810338
+    },
+    "rough_wood_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_nor_gl_2k.jpg",
+        "size": 2520021
+    },
+    "wood_peeling_paint_weathered_Diffuse_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_peeling_paint_weathered/wood_peeling_paint_weathered_diff_2k.jpg",
+        "size": 3287908
+    },
+    "wood_peeling_paint_weathered_Mask_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_peeling_paint_weathered/wood_peeling_paint_weathered_mask_2k.jpg",
+        "size": 3822143
+    },
+    "wood_peeling_paint_weathered_Rough_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_peeling_paint_weathered/wood_peeling_paint_weathered_rough_2k.jpg",
+        "size": 1291885
+    },
+    "wood_peeling_paint_weathered_nor_gl_2k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_peeling_paint_weathered/wood_peeling_paint_weathered_nor_gl_2k.jpg",
+        "size": 3817729
+    },
+    "wood_table_worn_Diffuse_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_diff_1k.jpg",
+        "size": 761543
+    },
+    "rough_linen_Diffuse_1k.exr": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/1k/rough_linen/rough_linen_diff_1k.exr",
+        "size": 1619345
+    },
+    "rough_linen_nor_gl_1k.exr": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/1k/rough_linen/rough_linen_nor_gl_1k.exr",
+        "size": 2079186
+    },
+    "rusty_metal_04_Diffuse_1k.exr": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/1k/rusty_metal_04/rusty_metal_04_diff_1k.exr",
+        "size": 2097354
+    },
+    "rusty_metal_04_nor_gl_1k.exr": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/1k/rusty_metal_04/rusty_metal_04_nor_gl_1k.exr",
+        "size": 2013466
+    },
+    "LeafSet017_2K-JPG.zip": {
+        "url": "https://ambientcg.com/get?file=LeafSet017_2K-JPG.zip",
+        "size": 11557785
+    }
+}

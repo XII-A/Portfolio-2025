@@ -1,0 +1,71 @@
+# Abdulrazak Armanazi
+
+A single-page portfolio at a window. Vite builds the HTML, TypeScript, CSS and GLSL. All fonts, marks, artwork and sound are served locally.
+
+## Run
+
+Use Node 22.12+ and pnpm 10 from this directory.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+`pnpm build` type-checks and writes the static site to `dist/`. Serve it at the domain root. Run `pnpm lint` for ESLint and `pnpm test` to build and run the browser tests. For a fresh Playwright install, run `pnpm exec playwright install chromium firefox webkit` first.
+
+## Edit the page
+
+- The introduction, work order, contact links and accessible button labels are in [index.html](index.html).
+- The project summaries, descriptions and links are in [src/projects.ts](src/projects.ts). Each project ID corresponds to a mark in [public/marks](public/marks).
+- [app.css](src/styles/app.css) sets Instrument Sans and the interaction states. Supported browsers use [Emil Kowalski’s additive blending technique](https://x.com/emilkowalski/status/2132510977698783668) so the introduction, project names and descriptions pick up light from the room. Project marks retain their own colors. Solid colors serve as a fallback.
+- [room.css](src/styles/room.css) positions a separate picture for each camera. Keep the picture media query and the layout media query in sync.
+- [src/room](src/room) animates the two curtains, shafts of sunlight, ivy, shadows and drifting dust with a shared breeze. The camera stays fixed. The original image appears first and stays visible with reduced motion, without WebGL 2, or if an extra layer fails to load.
+- [ambience.ts](src/ambience.ts) loads the original shore ambience only after a visitor turns the sound on. The audio came from OpenAI Sound and was edited into a loop.
+
+## Artwork
+
+The two `first-light` images in [public/room](public/room) are pre-rendered from an original Blender scene. The portrait version has a lower camera target, steeper sunlight and a wood floor. The coast is an imagined view using the [Salt Rock Beach Sunrise](https://polyhaven.com/a/salt_rock_beach_sunrise) environment.
+
+The page works without Blender. To edit the scene, open `studio/output/Morning.blend` or `studio/output/Morning-portrait.blend`. Each local file contains its textures. The large working files are ignored by Git. [studio/morning.py](studio/morning.py) and [views.json](studio/views.json) recreate both from the same source.
+
+To rebuild from a fresh checkout, run these commands from this directory with Python 3 and Blender 5.3 on the path. The first command fetches the image maps once. The Blender commands create packed files in `studio/output/`. Use `--output` to choose a separate directory if you edited the originals.
+
+```sh
+python studio/materials.py
+blender -b --factory-startup -P studio/morning.py -- landscape
+blender -b --factory-startup -P studio/morning.py -- portrait
+```
+
+Append `--render` to also write a 16-bit PNG, `--quick` for a smaller study, or `--optix` for GPU rendering on a compatible NVIDIA card. Export the final stills as WebP at quality 93. The landscape image is 2560 × 1440 and the portrait image is 1200 × 1920.
+
+## Breeze
+
+Adjust the strength and timing in [cloth.ts](src/room/cloth.ts). The fabric uses a fixed simulation step with pinned rails, shear and bending constraints. [ivy.ts](src/room/ivy.ts) places each leaf around its stem for both camera angles. [ivy.vert](src/room/ivy.vert) turns the blades in depth. The renderer pauses when the room is offscreen or the tab is hidden.
+
+Each camera uses one additional WebP. Its RGB channels show the room behind the moving surfaces, and the alpha channel records how much light the surfaces block. The space between the panels holds three successive changes in light on the sill, calculated from four Cycles shadow passes. The shader blends those changes as the leaves turn.
+
+A second patch of unused space stores three Cycles `Volume Direct` samples of the sunlit air. The near curtain casts its shadow at rest and 45 mm on either side. Each frame, `cloth.ts` measures the displacement and angle of the folds where the three shafts meet the fabric. [light.glsl](src/room/light.glsl) uses those measurements to move the edges of the shafts and vary how much light passes through. The edge of one fold crosses the upper shaft on the wall or the middle shaft in portrait. Its shadow widens with distance from the glass. Dust catches the same light.
+
+In portrait, the lower fold also shades the light on the floor behind the introduction. The upper gap in the WebP stores the difference from the resting shadow at three positions. Only the light changes, so the floorboards and their grain stay fixed.
+
+To regenerate both layers after editing the scene, first rebuild the packed scenes and export the two main WebPs. Then run the following from this directory. Sharp is only used for packing the artwork.
+
+```sh
+npm install --prefix studio --no-save --package-lock=false sharp@0.35.6
+blender -b --factory-startup -P studio/breeze.py -- landscape behind
+blender -b --factory-startup -P studio/breeze.py -- landscape coverage
+blender -b --factory-startup -P studio/breeze.py -- landscape shadows
+blender -b --factory-startup -P studio/breeze.py -- landscape rays
+blender -b --factory-startup -P studio/breeze.py -- portrait behind
+blender -b --factory-startup -P studio/breeze.py -- portrait coverage
+blender -b --factory-startup -P studio/breeze.py -- portrait shadows
+blender -b --factory-startup -P studio/breeze.py -- portrait rays
+blender -b --factory-startup -P studio/breeze.py -- portrait floor
+node studio/pack-breeze.mjs
+```
+
+The Blender passes take the same optional `--optix` flag. If the camera or objects move, realign the screen coordinates in `cloth.ts` and `ivy.ts` and keep the sill, floor and light map bounds in `room.frag`, `light.glsl` and `pack-breeze.mjs` in sync.
+
+## Credits
+
+The CC0 material maps come from Poly Haven’s [plaster](https://polyhaven.com/a/grey_plaster_02), [weathered paint](https://polyhaven.com/a/wood_peeling_paint_weathered), [wood](https://polyhaven.com/a/rough_wood), [worn timber](https://polyhaven.com/a/wood_table_worn), [linen](https://polyhaven.com/a/rough_linen) and [metal](https://polyhaven.com/a/rusty_metal_04). The leaf scans come from [ambientCG](https://ambientcg.com/view?id=LeafSet017). [Instrument Sans](https://github.com/Instrument/instrument-sans) is distributed under the [SIL Open Font License](public/instrument-sans-license.txt).

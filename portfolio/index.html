@@ -1,25 +1,162 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-    <meta name="description" content="Abdulrazak Armanazi, full-stack software engineer building web and mobile apps, offline survey tools and AI integrations.">
-    <meta name="keywords" content="Abdulrazak Armanazi, portfolio, developer, web developer, mobile developer, TypeScript, React, React Native">
-    <meta name="author" content="Abdulrazak Armanazi">
-    <meta name="robots" content="index, follow">
-    <meta name="googlebot" content="index, follow">
-    <meta name="google" content="notranslate">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>Abdulrazak Armanazi — Software Engineer</title>
+        <meta
+            name="description"
+            content="I’m Abdulrazak Armanazi, a software engineer at Molham Team. A selection of my work for the web, mobile and desktop."
+        />
+        <meta name="author" content="Abdulrazak Armanazi" />
+        <meta property="og:title" content="Abdulrazak Armanazi — Software Engineer" />
+        <meta property="og:type" content="website" />
+        <meta
+            property="og:description"
+            content="Web, mobile and desktop projects for aid workers, developers and a contractor in Aleppo."
+        />
+        <meta property="og:image" content="/room/first-light.webp" />
+        <meta name="theme-color" content="#0e0c09" />
+        <link rel="icon" href="/sun.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="stylesheet" href="/src/styles/app.css" />
+        <script type="module" src="/src/main.ts"></script>
+    </head>
+    <body>
+        <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <symbol id="out" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" /></symbol>
+            <symbol id="arrow" viewBox="0 0 20 20"><path d="M2 10h15m-6.5-6.5L17 10l-6.5 6.5" /></symbol>
+            <symbol id="mail" viewBox="0 0 24 24">
+                <rect x="2" y="4.5" width="20" height="15" rx="3" />
+                <path d="M3 6.5 12 13l9-6.5" />
+            </symbol>
+        </svg>
 
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <div class="room">
+            <div class="backdrop" aria-hidden="true">
+                <picture>
+                    <source media="(max-width: 599px), (max-aspect-ratio: 1/1)" srcset="/room/first-light-tall.webp" />
+                    <img
+                        class="still"
+                        src="/room/first-light.webp"
+                        width="2560"
+                        height="1440"
+                        fetchpriority="high"
+                        alt=""
+                        draggable="false"
+                    />
+                </picture>
+            </div>
+            <div class="scene-controls">
+                <button type="button" class="sound" aria-label="Sea sounds" aria-pressed="false" data-tip="Sound on">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 10v4" />
+                        <path d="M7.5 6v12" />
+                        <path d="M12 3v18" />
+                        <path d="M16.5 6v12" />
+                        <path d="M21 10v4" />
+                    </svg>
+                </button>
+            </div>
+        </div>
 
-    
-    <title>Abdulrazak Armanazi — Software Engineer</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+        <main class="portfolio">
+            <header class="intro">
+                <h1>I’m Abdulrazak Armanazi.</h1>
+                <p>I build software for <span>aid teams.</span></p>
+            </header>
+
+            <div class="content">
+                <div class="index">
+                    <div class="bio">
+                        <p>
+                            At <a href="https://molhamteam.com/en" target="_blank" rel="noopener">Molham Team</a>, I
+                            lead development of the apps we use to buy supplies and manage aid cases. I also built our
+                            mobile survey app so field teams can keep working when they lose signal.
+                        </p>
+                        <p>
+                            I’m working on my master’s in software engineering at
+                            <a href="https://sakarya.edu.tr/" target="_blank" rel="noopener">Sakarya University</a>.
+                        </p>
+                    </div>
+                    <section class="work" aria-labelledby="selected">
+                        <h2 id="selected">Selected work</h2>
+                        <ul>
+                            <li><button type="button" data-project="gitorian">Gitorian</button></li>
+                            <li><button type="button" data-project="riwaq">Riwaq Buildings</button></li>
+                            <li><button type="button" data-project="slick">Slick ERP</button></li>
+                            <li><button type="button" data-project="procurement">Procurement</button></li>
+                            <li><button type="button" data-project="surveys">Field Surveys</button></li>
+                        </ul>
+                    </section>
+                </div>
+
+                <section id="project" aria-labelledby="project-name" hidden>
+                    <button type="button" class="back">
+                        <svg aria-hidden="true"><use href="#arrow" /></svg> All work
+                    </button>
+                    <div class="story">
+                        <h2 id="project-name" tabindex="-1"></h2>
+                        <div class="notes"></div>
+                        <div class="visit"></div>
+                    </div>
+                    <button type="button" class="next">
+                        <span></span> <svg aria-hidden="true"><use href="#arrow" /></svg>
+                    </button>
+                </section>
+            </div>
+
+            <footer class="links" aria-label="Contact and résumé">
+                <a aria-label="GitHub" data-tip="GitHub" href="https://github.com/XII-A" target="_blank" rel="noopener">
+                    <svg aria-hidden="true" class="filled" viewBox="0 0 24 24">
+                        <path
+                            d="M12 .9a11.25 11.25 0 0 0-3.56 21.93c.56.1.76-.24.76-.54l-.02-2.11c-3.13.68-3.79-1.34-3.79-1.34-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.4-1.22.72-1.5-2.5-.29-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.72 10.72 0 0 1 5.63 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.09v3.1c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .9Z"
+                        />
+                    </svg>
+                </a>
+                <a
+                    aria-label="LinkedIn"
+                    data-tip="LinkedIn"
+                    href="https://www.linkedin.com/in/dev-abdulrazak-armanazi/"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    <svg aria-hidden="true" class="filled" viewBox="0 0 24 24">
+                        <path
+                            fill-rule="evenodd"
+                            d="M3.6 1.6h16.8a2 2 0 0 1 2 2v16.8a2 2 0 0 1-2 2H3.6a2 2 0 0 1-2-2V3.6a2 2 0 0 1 2-2Zm4.8 5A1.85 1.85 0 1 1 4.7 6.6a1.85 1.85 0 0 1 3.7 0ZM5 9.7h3.1V19H5Zm5 0h3v1.25a3.47 3.47 0 0 1 3.05-1.53c3.08 0 3.65 1.96 3.65 4.55V19h-3.14v-4.47c0-1.07 0-2.45-1.51-2.45s-1.9 1.16-1.9 2.36V19H10Z"
+                        />
+                    </svg>
+                </a>
+                <a aria-label="X" data-tip="X" href="https://x.com/Chrono_Mania" target="_blank" rel="noopener">
+                    <svg aria-hidden="true" class="filled" viewBox="0 0 24 24">
+                        <path
+                            fill-rule="evenodd"
+                            d="M2 2.5h6.2l5.13 6.85 5.98-6.85h2.4l-7.27 8.32L22.4 21.5h-6.17l-5.67-7.59-6.64 7.59H1.5l7.92-9.06L2 2.5Zm3.4 1.72 11.69 15.56h1.93L7.36 4.22Z"
+                        />
+                    </svg>
+                </a>
+                <a
+                    aria-label="Instagram"
+                    data-tip="Instagram"
+                    href="https://www.instagram.com/ar_dev_404/"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.5" />
+                        <circle cx="12" cy="12" r="4.6" />
+                        <circle cx="18" cy="6.3" r="1.25" class="filled" />
+                    </svg>
+                </a>
+                <a aria-label="Email" data-tip="Email" href="mailto:abdulrazakarmnazi@gmail.com"
+                    ><svg aria-hidden="true"><use href="#mail" /></svg
+                ></a>
+                <a class="cv" href="/cv.pdf" target="_blank" rel="noopener"
+                    >Résumé <svg aria-hidden="true"><use href="#out" /></svg
+                ></a>
+            </footer>
+        </main>
+        <div class="notice" role="status"></div>
+    </body>
 </html>
