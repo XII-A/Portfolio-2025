@@ -272,8 +272,9 @@ def sunprint():
 
     rail = Matrix.Translation((0, 0, 2.74))
     normal = Vector((0, -1, 0))
+    # Sample up to twice the original deflection for a stronger passing breeze.
     for pose in range(4):
-        t = pose / 3
+        t = 2 * pose / 3
         for obj, initial in curtain:
             obj.matrix_world = rail @ Matrix.Rotation(0.025 * t, 4, "Y") @ rail.inverted() @ initial
         for obj, base, axis, initial, strength, sign in foliage:

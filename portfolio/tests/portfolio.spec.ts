@@ -16,6 +16,9 @@ test('only public projects link out, and contact and résumé links stay availab
     await expect(page.locator('.project-title')).toHaveText(projects)
     await expect(page.locator('.work a')).toHaveCount(destinations.length)
     await expect(page.locator('footer a')).toHaveCount(6)
+    const twitter = page.getByRole('link', { name: 'Twitter', exact: true })
+    await expect(twitter).toHaveAttribute('href', 'https://x.com/Chrono_Mania')
+    await expect(twitter).toHaveAttribute('data-tip', 'Twitter')
     await expect(page.getByRole('link', { name: 'Email' })).toHaveAttribute(
         'href',
         'mailto:abdulrazakarmnazi@gmail.com'

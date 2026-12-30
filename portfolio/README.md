@@ -53,7 +53,7 @@ In portrait, the lower fold also shades the light on the floor behind the introd
 
 The `paint` pass measures how a coat of pale paint catches light on the plaster and floor. [pack-paint.mjs](studio/pack-paint.mjs) keeps the fine surface detail and uses the `rays` pass for diffuse light. Each camera has a `pigment` WebP that shades the lettering.
 
-For direct sunlight, the `sunprint` pass records the shadows of the actual window, curtain and ivy on a white surface at four points in the breeze. One half of each `sunprint` WebP holds the resting light. The other half stores three changes in brightness, one in each color channel. [room.css](src/styles/room.css) clips the image for the still. [light.glsl](src/room/light.glsl) uses both halves to move the shadows with the curtain and leaves.
+For direct sunlight, the `sunprint` pass records the shadows of the actual window, curtain and ivy on a white surface at four points in the breeze. The last pose uses twice the original deflection. `shadowTravel` in [light.glsl](src/room/light.glsl) scales the shadow on the reading surface without changing the speed of the wind. One half of each `sunprint` WebP holds the resting light. The other half stores three changes in brightness, one in each color channel. [room.css](src/styles/room.css) clips the image for the still. [light.glsl](src/room/light.glsl) uses both halves to move the shadows with the curtain and leaves.
 
 [room/index.ts](src/room/index.ts) keeps the pigment aligned to the camera when the viewport changes or scrolls. The texture stays in place while the light moves. Edits to the copy or type need no new renders.
 

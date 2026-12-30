@@ -11,6 +11,9 @@ uniform float lens;
 uniform float spill;
 uniform vec2 apertures[3];
 
+// Distance from the window magnifies the movement projected onto the wall.
+const float shadowTravel = 1.45;
+
 vec4 project(vec3 p) {
     return vec4(p.xy * vec2(2.,-2.) / frame, 0., 1.-p.z/lens);
 }
@@ -54,7 +57,7 @@ vec2 beams(vec2 p) {
     float distanceFromGlass=tall ? smoothstep(235.,780.,p.y) : 1.-smoothstep(80.,740.,p.x);
     float edge=tall ? smoothstep(215.,450.,p.y)*(1.-smoothstep(730.,890.,p.y))
                     : 1.-smoothstep(672.,762.,p.x);
-    float shift=fold.x*mix(.76,1.42,distanceFromGlass);
+    float shift=fold.x*mix(.76,1.42,distanceFromGlass)*shadowTravel;
     vec2 local=p-(tall ? vec2(shift,0.) : vec2(0.,shift));
     vec3 field=scatter(local);
     float incident=mix(field.r,fold.y>0. ? field.g : field.b,abs(fold.y));
@@ -64,7 +67,7 @@ vec2 beams(vec2 p) {
     float seam=tall ? center.y+14. : center.x+16.+24.*reach;
     float blur=tall ? 8.+13.*reach : 13.+36.*reach;
     float hem=tall ? apertures[1].x : apertures[0].x;
-    float travel=hem*(.8+reach*(tall ? 3.5 : 6.));
+    float travel=hem*(.8+reach*(tall ? 3.5 : 6.))*shadowTravel;
     float opening=transverse-seam;
     float cut=smoothstep(-blur,blur,opening-travel)-smoothstep(-blur,blur,opening);
     float rim=1.-smoothstep(.0,1.5*blur,abs(opening-travel+blur));
@@ -85,7 +88,8 @@ vec3 onSurface(vec2 uv) {
     float cloth=clamp(-apertures[1].x/(tall?8.:12.),0.,1.);
     float fabric=tall ? 1.-smoothstep(.08,.42,uv.x) : 1.-smoothstep(.14,.25,uv.x);
     float pose=smoothstep(0.,.84,time)*clamp(mix(leaf,cloth,fabric),0.,1.);
-    float delta=.5*dot(change,clamp(3.*pose-vec3(0.,1.,2.),0.,1.));
+    // The last Blender pose is twice the nominal deflection.
+    float delta=.5*dot(change,clamp(1.5*pose*shadowTravel-vec3(0.,1.,2.),0.,1.));
     return max(vec3(0.),rest+vec3(1.,.747,.482)*delta);
 }
 
