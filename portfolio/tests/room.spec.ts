@@ -31,26 +31,14 @@ test.describe('touch screens', () => {
         await checkView(page, 667, 375, false)
         await checkView(page, 320, 568, true)
         await page.evaluate(() => document.fonts.ready)
-        const controls = page.locator('.work button')
-        await expect(controls).toHaveCount(5)
-        for (const row of await controls.all()) {
-            const label = row.locator('.project-subtitle')
-            await expect(label).toHaveCSS('opacity', '1')
-            await expect(label).toBeVisible()
+        const projects = page.locator('.project')
+        await expect(projects).toHaveCount(5)
+        for (const row of await projects.all()) {
+            await expect(row.locator('.project-copy')).toBeVisible()
+            await expect(row.locator('.project-subtitle')).toBeHidden()
             expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44)
             expect((await row.locator('.project-title').boundingBox())!.height).toBeLessThan(24)
         }
-    })
-
-    test('work details open and return to the selected project on tap', async ({ page }) => {
-        await page.goto('/')
-        const item = page.locator('[data-project=procurement]')
-        await item.tap()
-        await expect(page.locator('#project-name')).toHaveText('Procurement')
-        await expect(page.locator('#project-name')).toBeInViewport()
-        await page.getByRole('button', { name: 'All work' }).tap()
-        await expect(item).toBeFocused()
-        await expect(item).toBeInViewport()
     })
 })
 
@@ -123,13 +111,13 @@ test('the still and the projects are usable while the motion layer loads or fail
         await pending
         await expect(page.locator('.still')).toBeVisible()
         await expect(page.locator('.backdrop canvas[data-ready]')).toHaveCount(0)
-        await page.locator('[data-project=riwaq]').click()
-        await expect(page.locator('#project-name')).toBeFocused()
+        const row = page.locator('[data-project=riwaq]')
+        await row.focus()
+        await expect(row.locator('.project-copy')).toBeVisible()
+        await expect(row).toBeFocused()
     } finally {
         release()
     }
-    await page.keyboard.press('Escape')
-    await expect(page.locator('[data-project=riwaq]')).toBeFocused()
     await expect(page.locator('.backdrop canvas[data-ready]')).toHaveCount(0)
     await checkView(page, 1200, 740, false)
     await expect(page.locator('.backdrop canvas[data-ready]')).toHaveCount(1)
@@ -167,8 +155,10 @@ test('the animated canvas follows the picture, reduced motion and a lost WebGL c
     await extension.evaluate((gl) => gl.loseContext())
     await expect(canvas).toHaveCount(0)
     await expect(page.locator('.still')).toBeVisible()
-    await page.locator('[data-project=gitorian]').click()
-    await expect(page.locator('#project-name')).toBeFocused()
+    const project = page.locator('[data-project=gitorian]')
+    await project.focus()
+    await expect(project).toBeFocused()
+    await expect(project.locator('.project-copy')).toBeVisible()
     await extension.evaluate((gl) => gl.restoreContext())
     await expect(canvas).toHaveCount(1)
     expect(errors).toEqual([])
@@ -198,8 +188,8 @@ test('projects are usable during a slow image load and without WebGL', async ({ 
     try {
         await page.goto('/', { waitUntil: 'domcontentloaded' })
         await expect(page.locator('.backdrop')).toHaveAttribute('data-loading', '')
-        await page.getByRole('button', { name: /Riwaq Buildings/ }).click()
-        await expect(page.locator('#project-name')).toBeFocused()
+        await page.getByRole('link', { name: 'Riwaq Buildings' }).focus()
+        await expect(page.locator('.preview.visible strong')).toHaveText('Riwaq Buildings')
     } finally {
         release()
     }
@@ -210,7 +200,7 @@ test('projects are usable during a slow image load and without WebGL', async ({ 
     expect(
         await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/room/breeze')))
     ).toBeFalsy()
-    await expect(page.locator('#project-name')).toHaveText('Riwaq Buildings')
+    await expect(page.locator('.preview.visible strong')).toHaveText('Riwaq Buildings')
     await page.keyboard.press('Escape')
     await expect(page.locator('[data-project=riwaq]')).toBeFocused()
     expect(errors).toEqual([])
@@ -234,8 +224,6 @@ test('sunlight reaches the lettering while marks and hover targets stay independ
     await row.hover()
     await expect(row.locator('svg')).toHaveCSS('opacity', '1')
     expect(await row.boundingBox()).toEqual(before)
-    await row.click()
-    await expect(page.locator('#project-name')).toHaveText('Riwaq Buildings')
-    await expect(page.locator('.notes')).toHaveCSS('mix-blend-mode', blend)
-    await expect(page.locator('#project-name img')).toHaveCSS('mix-blend-mode', 'normal')
+    await expect(page.locator('.preview.visible strong')).toHaveText('Riwaq Buildings')
+    await expect(page.locator('.preview.visible')).toHaveCSS('mix-blend-mode', blend)
 })

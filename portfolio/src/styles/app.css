@@ -18,6 +18,7 @@
     --ease: cubic-bezier(0.2, 0.73, 0.23, 1);
     --ease-out: cubic-bezier(0.21, 0.9, 0.3, 1);
     --gutter: clamp(40px, 6vw, 176px);
+    --inset: max(var(--gutter), env(safe-area-inset-left, 0px));
     --edge: clamp(32px, 8.6vh, 124px);
     --column: min(35.5vw, 29rem);
     --title: clamp(1.54rem, 2.26vw, 2.24rem);
@@ -30,6 +31,7 @@
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
 }
 * {
@@ -39,34 +41,19 @@ body,
 h1,
 h2,
 p,
-button,
 ul {
     margin: 0;
     padding: 0;
 }
-button,
-a {
-    color: inherit;
-    font: inherit;
-    letter-spacing: inherit;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    cursor: pointer;
-    transition:
-        color 0.22s,
-        transform 0.3s var(--ease),
-        scale 0.25s var(--ease);
-}
-button {
-    border: 0;
-    background: none;
-    text-align: left;
-}
 a {
     color: var(--ink);
     text-decoration: none;
+    touch-action: manipulation;
+    transition:
+        color 0.22s,
+        transform 0.3s var(--ease),
+        scale 0.14s var(--ease-out);
 }
-button:active,
 .links a:active {
     scale: 0.965;
 }
@@ -104,16 +91,16 @@ svg {
     display: flex;
     flex-direction: column;
     min-height: 100svh;
-    width: calc(var(--gutter) + var(--column));
-    padding: var(--edge) 0 calc(var(--edge) - 11px) var(--gutter);
+    width: calc(var(--inset) + var(--column));
+    padding: max(var(--edge), env(safe-area-inset-top, 0px)) 0
+        max(calc(var(--edge) - 11px), env(safe-area-inset-bottom, 0px)) var(--inset);
     pointer-events: none;
     text-shadow: 0 1px 9px #100d0990;
 }
 .portfolio > * {
     pointer-events: auto;
 }
-.intro,
-#project-name {
+.intro {
     font-size: var(--title);
     line-height: 1.21;
     color: var(--white);
@@ -138,24 +125,50 @@ h1 {
     flex: 1;
     padding-block: clamp(36px, 5vh, 72px);
 }
-.index,
-#project {
-    grid-area: 1/1;
-}
-.index[inert] {
-    visibility: hidden;
-}
-.bio,
-.notes {
+.overview {
+    display: grid;
     max-width: 49ch;
     text-wrap: pretty;
 }
-.bio p + p,
-.notes p + p {
+.overview > * {
+    grid-area: 1 / 1;
+    transition:
+        opacity 0.17s var(--ease) 35ms,
+        translate 0.22s var(--ease-out) 35ms,
+        filter 0.17s ease-out 35ms;
+}
+.bio p + p {
     margin-top: 0.9em;
 }
+.preview {
+    display: none;
+    pointer-events: none;
+}
+.with-previews .preview {
+    display: block;
+}
+.preview strong {
+    display: block;
+    color: var(--white);
+    font-weight: 580;
+    margin-bottom: 0.38em;
+}
+.preview:not(.visible),
+.previewing .bio {
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 3px;
+    filter: blur(1.5px);
+    transition:
+        opacity 0.11s ease-out,
+        translate 0.14s var(--ease),
+        filter 0.1s,
+        visibility 0s 0.11s;
+}
+.preview:not(.visible) {
+    visibility: hidden;
+}
 .bio a,
-.visit a,
 .links .cv {
     position: relative;
     font-weight: 540;
@@ -184,26 +197,24 @@ h1 {
 }
 .work ul {
     list-style: none;
-    width: min(100%, 24rem);
 }
-.work button {
-    position: relative;
+.work li + li {
+    margin-top: 1.4em;
+}
+.project {
     display: grid;
-    grid-template-columns: 1.24em 8.7em 1fr 1em;
-    width: 100%;
+    grid-template-columns: 1.24em 1fr 1em;
     align-items: center;
-    gap: 0.72em;
+    column-gap: 0.72em;
+    row-gap: 0.3em;
     color: var(--ink);
-    line-height: 1.25;
-    min-height: clamp(36px, 4.35vh, 48px);
-    font-weight: 535;
+    line-height: 1.35;
     letter-spacing: -0.014em;
+    font-weight: 560;
+    border-radius: 3px;
     transform-origin: 20% 50%;
 }
-.work button > * {
-    pointer-events: none;
-}
-.work button img {
+.project img {
     object-fit: contain;
     width: 100%;
     height: 1.24em;
@@ -215,136 +226,100 @@ h1 {
         filter 0.28s,
         opacity 0.22s;
 }
-.project-title {
-    transition: transform 0.34s var(--ease-out);
+.project[data-project='gitorian'] img {
+    filter: none;
+}
+.project-copy {
+    grid-column: 2 / -1;
+    font-size: 0.95rem;
+    line-height: 1.47;
+    font-weight: 445;
+    letter-spacing: -0.008em;
+    color: var(--text);
+    text-wrap: pretty;
 }
 .project-subtitle {
-    color: var(--muted);
-    font-weight: 440;
-    font-size: 0.94rem;
-    letter-spacing: -0.005em;
-    transition:
-        color 0.26s,
-        transform 0.3s var(--ease);
+    display: none;
 }
-.work button svg {
-    color: var(--sun);
-    opacity: 0;
-    transform: translateX(-7px);
+.project svg {
+    color: var(--ink);
+    opacity: 0.74;
+    width: 0.86em;
+    height: 0.86em;
+    justify-self: end;
     transition:
         opacity 0.16s,
-        transform 0.3s var(--ease-out);
+        transform 0.26s var(--ease-out),
+        color 0.16s;
 }
-.work button:focus-visible {
+.project:focus-visible {
     outline-width: 1px;
     outline-offset: 3px;
 }
-.work button:focus-visible svg {
+.with-previews .work ul {
+    width: min(100%, 25rem);
+}
+.with-previews .work li {
+    margin: 0;
+}
+.with-previews .project {
+    min-height: clamp(36px, 4.35vh, 48px);
+    grid-template-columns: 1.24em 9.55em 1fr 1em;
+    line-height: 1.25;
+    font-weight: 535;
+}
+.with-previews .project-copy {
+    display: none;
+}
+.with-previews .project-subtitle {
+    display: block;
+    font-weight: 440;
+    font-size: 0.94rem;
+    letter-spacing: -0.005em;
+    color: var(--muted);
+    transition:
+        color 0.22s,
+        transform 0.3s var(--ease);
+}
+.with-previews div.project .project-subtitle {
+    grid-column: 3 / -1;
+}
+.project-title {
+    transition:
+        transform 0.28s var(--ease-out),
+        color 0.15s;
+}
+.project[data-active] .project-title {
+    color: var(--white);
+    transform: translateX(3px);
+}
+.project[data-active] img {
+    --mark-filter: saturate(1.05) brightness(1.69);
+    transform: rotate(-4deg) scale(1.1);
     opacity: 1;
-    transform: none;
 }
-@media (hover: hover) {
-    .work button:hover {
-        color: var(--white);
-    }
-    .work button:hover img {
-        --mark-filter: saturate(1.05) brightness(1.69);
-        transform: rotate(-5deg) scale(1.13);
-        opacity: 1;
-    }
-    .work button:hover .project-title {
-        transform: translateX(3px);
-    }
-    .work button:hover .project-subtitle {
-        color: var(--ink);
-        transform: translateX(3px);
-        transition-delay: 0.035s;
-    }
-    .work button:hover svg {
-        opacity: 1;
-        transform: none;
-        transition-delay: 0.055s;
-    }
-}
-.work button[data-project='gitorian'] img,
-#project-name img[src$='/gitorian.svg'] {
-    filter: none;
-}
-#project {
-    padding-block: 2px;
-}
-#project:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-.back,
-.next,
-.visit a,
-.cv {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-}
-.back,
-.next,
-.visit a {
-    min-height: 44px;
-    font-size: 0.95rem;
-    color: var(--text);
-}
-.next {
-    margin-top: clamp(24px, 4vh, 58px);
-}
-.back svg {
-    rotate: 180deg;
-}
-.back svg,
-.next svg,
-.visit svg,
-.cv svg {
-    transition: transform 0.25s var(--ease);
-}
-.back svg,
-.next svg {
-    font-size: 1.18em;
-}
-.story {
-    flex: 1;
-    margin-top: clamp(24px, 3.5vh, 44px);
-}
-#project-name {
-    font-size: min(var(--title), 1.74rem);
-    display: flex;
-    align-items: center;
-    gap: 0.42em;
-    outline: none;
-}
-#project-name img {
-    width: 1em;
-    height: 1em;
-    object-fit: contain;
-    filter: brightness(1.33);
-}
-.notes {
-    translate: 0 0;
-    margin-top: 1rem;
-}
-.visit {
-    display: flex;
-    gap: 1.5em;
-    flex-wrap: wrap;
-}
-.visit:not(:empty) {
-    margin-top: 0.7em;
-}
-.visit a {
+.with-previews .project[data-active] .project-subtitle {
     color: var(--ink);
+    transform: translateX(3px);
+    transition-delay: 25ms;
 }
-.visit svg,
+a.project:active {
+    scale: 0.983;
+}
+a.project:active .project-title,
+.bio a:active,
+.links a:active {
+    color: var(--sun);
+}
+.project:is([data-active], :focus-visible, :active) svg {
+    opacity: 1;
+    color: var(--sun);
+    transform: translate(2px, -2px);
+}
 .cv svg {
     width: 0.86em;
     height: 0.86em;
+    transition: transform 0.25s var(--ease);
 }
 .links {
     display: flex;
@@ -365,6 +340,7 @@ h1 {
     margin-left: -13px;
 }
 .links .cv {
+    gap: 0.5em;
     font-size: 0.94rem;
     margin-left: 22px;
     width: auto;
@@ -390,13 +366,12 @@ h1 {
     opacity: 1;
     transform: translate(-50%, 0);
 }
-/* A filter on a whole row isolates it from the light until the last frame. */
+/* Animate lettering itself so the marks and the sunlight behind each label stay independent. */
 .intro > *,
 .bio,
 .work h2,
-.work button > *,
+.project > *,
 .links {
-    /* Keep the same text rasterization when Firefox releases the animation. */
     translate: 0 0;
     animation: arrive 0.68s var(--ease) backwards;
 }
@@ -412,7 +387,7 @@ h1 {
 .work h2 {
     animation-delay: 0.29s;
 }
-.work button > * {
+.project > * {
     animation-delay: calc(0.31s + var(--order, 0) * 0.037s);
 }
 .links {
@@ -425,11 +400,8 @@ h1 {
         filter: var(--mark-filter,) blur(3px);
     }
 }
-@media (hover: hover) {
-    .bio a:hover,
-    .back:hover,
-    .next:hover,
-    .visit a:hover {
+@media (hover: hover) and (pointer: fine) {
+    .bio a:hover {
         color: var(--sun);
         text-decoration-color: currentColor;
     }
@@ -442,23 +414,19 @@ h1 {
         transform: translate(-50%, 0);
         transition-delay: 0.24s;
     }
-    .next:hover svg,
-    .back:hover svg {
-        transform: translateX(4px);
-    }
     .cv:hover svg,
-    .visit a:hover svg {
+    a.project:hover svg {
+        color: var(--sun);
+        opacity: 1;
         transform: translate(2px, -2px);
     }
 }
-/* Reserve some brightness in the lettering for sunlight crossing the wall.
-   Blending individual lines keeps the project marks and hit areas independent. */
 @supports (mix-blend-mode: plus-lighter) {
     .intro h1,
     .intro p,
     .project-title,
-    .bio,
-    .notes,
+    .overview > *,
+    .project-copy,
     .project-subtitle {
         mix-blend-mode: plus-lighter;
         text-shadow: none;
@@ -466,7 +434,7 @@ h1 {
     .intro h1 {
         color: #ede8e1;
     }
-    .work button {
+    .project {
         color: #ded8ce;
     }
     .intro p {
@@ -475,20 +443,21 @@ h1 {
     .intro p span {
         color: #e0d3bd;
     }
-    .bio,
-    .notes {
+    .overview > *,
+    .project-copy {
         color: #bdbbb7;
     }
-    .bio a {
+    .bio a,
+    .preview strong {
         color: #e8e6e0;
     }
-    .project-subtitle {
+    .with-previews .project-subtitle {
         color: #aca9a5;
     }
-    @media (hover: hover) {
-        .work button:hover .project-subtitle {
-            color: #cdcac7;
-        }
+    .with-previews .project[data-active] .project-subtitle {
+        color: #cdcac7;
+    }
+    @media (hover: hover) and (pointer: fine) {
         .bio a:hover {
             color: #efc68e;
         }
@@ -500,17 +469,25 @@ h1 {
         --column: 38vw;
         --title: 2.62vw;
     }
-    .work button {
-        grid-template-columns: 1.24em 7.8em 1fr 1em;
-        gap: 0.65em;
+    .with-previews .project {
+        grid-template-columns: 1.24em 9.4em 1fr 0.88em;
+        column-gap: 0.58em;
     }
     .links .cv {
         margin-left: 12px;
     }
 }
+@media (max-width: 890px) {
+    .with-previews .project {
+        grid-template-columns: 1.24em 1fr 1em;
+    }
+    .with-previews .project-subtitle {
+        display: none;
+    }
+}
 @media (max-height: 720px) and (min-width: 600px) {
     :root {
-        --edge: max(26px, 6vh);
+        --edge: max(26px, 6svh);
     }
     .content {
         padding-block: 28px;
@@ -518,20 +495,16 @@ h1 {
     .work {
         margin-top: 26px;
     }
-    .work button {
+    .with-previews .project {
         min-height: 35px;
     }
     .work h2 {
         margin-bottom: 6px;
     }
-    .story,
-    .next {
-        margin-top: 16px;
-    }
 }
-@media (min-width: 600px) and (max-width: 759px) and (aspect-ratio>1/1) {
+@media (min-width: 600px) and (max-width: 759px) and (aspect-ratio > 1/1) {
     :root {
-        --gutter: max(4vw, env(safe-area-inset-left));
+        --gutter: 4vw;
         --column: 43vw;
         --title: 3vw;
         font-size: 0.875rem;
@@ -551,27 +524,21 @@ h1 {
     }
     .portfolio {
         width: 100%;
-        padding: var(--fold) var(--gutter) max(22px, env(safe-area-inset-bottom));
+        padding: max(var(--fold), env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px))
+            max(22px, env(safe-area-inset-bottom, 0px)) var(--inset);
     }
     .content {
         align-content: start;
         padding-block: 26px;
     }
-    .bio,
-    .notes,
-    .work ul {
+    .overview {
         max-width: none;
-        width: 100%;
     }
     .work {
         margin-top: 30px;
     }
     .work h2 {
-        margin-bottom: 7px;
-    }
-    .work button {
-        min-height: 44px;
-        grid-template-columns: 1.24em minmax(7.6em, 40%) 1fr 1em;
+        margin-bottom: 1.1em;
     }
     .links {
         width: 100%;
@@ -580,27 +547,9 @@ h1 {
         margin-left: auto;
     }
 }
-@media (hover: none) {
-    .work button svg {
-        opacity: 0.74;
-        color: var(--text);
-        transform: none;
-    }
-    .work button {
-        min-height: 44px;
-    }
-}
 @media (max-width: 370px), (aspect-ratio > 1/1) and (min-width: 600px) and (max-width: 845px) {
     .links a {
         width: 39px;
-    }
-    .work button {
-        grid-template-columns: 1.1em 7.6em 1fr 0.87em;
-        gap: 0.4em;
-        font-size: 0.94rem;
-    }
-    .project-subtitle {
-        font-size: 0.86rem;
     }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -608,20 +557,29 @@ h1 {
     *::before,
     *::after {
         animation: none !important;
-        transition: opacity 0.12s ease-out !important;
+        transition: none !important;
         scroll-behavior: auto !important;
     }
-    .work button:hover :is(.project-title, .project-subtitle, img),
-    .work button svg,
-    .links a:hover,
-    .links .cv:hover svg,
-    .visit a:hover svg,
-    .next:hover svg,
-    .back:hover svg {
+    .with-previews .project[data-active] :is(.project-title, .project-subtitle, img),
+    .project:is([data-active], :focus-visible, :active) svg,
+    .links a,
+    .cv svg {
         transform: none;
     }
-    button:active,
+    .preview:not(.visible),
+    .previewing .bio {
+        translate: none;
+        filter: none;
+    }
+    a.project:active,
     .links a:active {
         scale: 1;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .links a:hover,
+        a.project:hover svg,
+        .links .cv:hover svg {
+            transform: none;
+        }
     }
 }

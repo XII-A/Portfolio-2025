@@ -6,32 +6,25 @@ interface Playback {
     pause(): void
 }
 
-function nativeAudio(): Playback {
-    const audio = new Audio(source)
-    audio.loop = true
-    audio.volume = volume
-    return audio
-}
-
-function waves(): Playback {
-    // Start the context on the tap. Only the sound the visitor requests is fetched.
+function createPlayer(): Playback {
+    // Keep one decoded loop, even if the browser defers several resume requests.
     const context = new AudioContext()
     const gain = context.createGain()
     gain.gain.value = 0
     gain.connect(context.destination)
     let timer = 0
-    let playing = false
-    let track: Promise<void> | undefined
 
     async function load() {
         const response = await fetch(source)
         if (!response.ok) throw new Error('Audio unavailable')
+        const buffer = await context.decodeAudioData(await response.arrayBuffer())
         const sea = context.createBufferSource()
-        sea.buffer = await context.decodeAudioData(await response.arrayBuffer())
+        sea.buffer = buffer
         sea.loop = true
         sea.connect(gain)
         sea.start()
     }
+    const track = load()
 
     function fade(to: number, seconds: number) {
         const now = context.currentTime
@@ -41,18 +34,11 @@ function waves(): Playback {
 
     return {
         async play() {
-            playing = true
             clearTimeout(timer)
-            try {
-                await Promise.all([context.resume(), (track ??= load())])
-            } catch (error) {
-                track = undefined
-                throw error
-            }
-            if (playing) fade(volume, 0.36)
+            await Promise.all([context.resume(), track])
+            if (!document.hidden) fade(volume, 0.36)
         },
         pause() {
-            playing = false
             fade(0, 0.075)
             clearTimeout(timer)
             timer = window.setTimeout(() => void context.suspend(), 525)
@@ -60,48 +46,46 @@ function waves(): Playback {
     }
 }
 
-export function setupAmbience(button: HTMLButtonElement) {
-    const notice = document.querySelector<HTMLElement>('.notice')!
+export function setupAmbience() {
     let player: Playback | undefined
-    let enabled = false
-    let action = 0
-    let message = 0
+    // An autoplay attempt can stay pending, so register before calling play().
+    // Mouse activation happens on press, while touch and pen activate on release.
+    const gestures = ['pointerdown', 'pointerup', 'keydown', 'click']
 
-    function paint() {
-        button.dataset.tip = enabled ? 'Mute' : 'Sound on'
-        button.setAttribute('aria-pressed', String(enabled))
+    function stopListening() {
+        for (const event of gestures) document.removeEventListener(event, start, true)
     }
 
-    async function update() {
-        const current = ++action
-        paint()
-        button.removeAttribute('data-playing')
-        button.removeAttribute('aria-busy')
-        if (!enabled || document.hidden) {
+    async function start() {
+        if (document.hidden) return
+        if (!player) {
+            try {
+                player = createPlayer()
+            } catch {
+                const audio = new Audio(source)
+                audio.loop = true
+                audio.volume = volume
+                player = audio
+            }
+        }
+        try {
+            await player.play()
+            stopListening()
+        } catch (error) {
+            // A blocked start can be retried by a gesture. A missing file cannot.
+            if (!(error instanceof DOMException && error.name === 'NotAllowedError')) stopListening()
+        }
+    }
+
+    function sync() {
+        if (document.hidden) {
+            stopListening()
             player?.pause()
             return
         }
-        button.setAttribute('aria-busy', 'true')
-        try {
-            player ??= typeof AudioContext === 'function' ? waves() : nativeAudio()
-            await player.play()
-            if (current === action) button.dataset.playing = ''
-        } catch {
-            if (current !== action) return
-            enabled = false
-            paint()
-            player?.pause()
-            notice.textContent = 'Couldn’t play the sea sounds. Try again.'
-            message = window.setTimeout(() => (notice.textContent = ''), 3500)
-        } finally {
-            if (current === action) button.removeAttribute('aria-busy')
-        }
+        for (const event of gestures) document.addEventListener(event, start, { capture: true, passive: true })
+        void start()
     }
-    button.addEventListener('click', () => {
-        enabled = !enabled
-        clearTimeout(message)
-        notice.textContent = ''
-        void update()
-    })
-    document.addEventListener('visibilitychange', update)
+    document.addEventListener('visibilitychange', sync)
+    sync()
 }

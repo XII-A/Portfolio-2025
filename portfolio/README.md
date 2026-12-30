@@ -15,12 +15,12 @@ pnpm dev
 
 ## Edit the page
 
-- The introduction, work order, contact links and accessible button labels are in [index.html](index.html).
-- The project summaries, descriptions and links are in [src/projects.ts](src/projects.ts). Each project ID corresponds to a mark in [public/marks](public/marks).
+- The introduction, projects, descriptions, destinations and contact links are in [index.html](index.html). Use a normal link for public projects and a plain block for internal work. Project marks live in [public/marks](public/marks).
+- On a wide screen with a precise pointer, [projects.ts](src/projects.ts) previews the focused or hovered project above the list. The arrow keys move between projects and Escape restores the biography. Touch, portrait and short layouts keep each description beside its title. The links and inline descriptions work without JavaScript.
 - [app.css](src/styles/app.css) sets Instrument Sans and the interaction states. Supported browsers use [Emil Kowalski’s additive blending technique](https://x.com/emilkowalski/status/2132510977698783668) so the introduction, project names and descriptions pick up light from the room. Project marks retain their own colors. Solid colors serve as a fallback.
 - [room.css](src/styles/room.css) positions a separate picture for each camera. Keep the picture media query and the layout media query in sync.
 - [src/room](src/room) animates the two curtains, shafts of sunlight, ivy, shadows and drifting dust with a shared breeze. The camera stays fixed. The original image appears first and stays visible with reduced motion, without WebGL 2, or if an extra layer fails to load.
-- [ambience.ts](src/ambience.ts) loads the original shore ambience only after a visitor turns the sound on. The audio came from OpenAI Sound and was edited into a loop.
+- [ambience.ts](src/ambience.ts) starts the shore loop when the page is visible. If the browser blocks audible autoplay, the first tap, click or keypress retries it. The loop pauses in background tabs and resumes on return. The audio came from OpenAI Sound and was edited into a loop.
 
 ## Artwork
 

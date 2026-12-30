@@ -6,16 +6,17 @@
         <title>Abdulrazak Armanazi — Software Engineer</title>
         <meta
             name="description"
-            content="I’m Abdulrazak Armanazi, a software engineer at Molham Team. A selection of my work for the web, mobile and desktop."
+            content="I’m Abdulrazak Armanazi, a software engineer at Molham Team. I build web and mobile tools for aid workers and volunteers."
         />
         <meta name="author" content="Abdulrazak Armanazi" />
         <meta property="og:title" content="Abdulrazak Armanazi — Software Engineer" />
         <meta property="og:type" content="website" />
         <meta
             property="og:description"
-            content="Web, mobile and desktop projects for aid workers, developers and a contractor in Aleppo."
+            content="I build web and mobile software for Molham Team. My other work includes Gitorian and Riwaq Buildings."
         />
         <meta property="og:image" content="/room/first-light.webp" />
+        <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#0e0c09" />
         <link rel="icon" href="/sun.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -25,15 +26,14 @@
     <body>
         <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
             <symbol id="out" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" /></symbol>
-            <symbol id="arrow" viewBox="0 0 20 20"><path d="M2 10h15m-6.5-6.5L17 10l-6.5 6.5" /></symbol>
             <symbol id="mail" viewBox="0 0 24 24">
                 <rect x="2" y="4.5" width="20" height="15" rx="3" />
                 <path d="M3 6.5 12 13l9-6.5" />
             </symbol>
         </svg>
 
-        <div class="room">
-            <div class="backdrop" aria-hidden="true">
+        <div class="room" aria-hidden="true">
+            <div class="backdrop">
                 <picture>
                     <source media="(max-width: 599px), (max-aspect-ratio: 1/1)" srcset="/room/first-light-tall.webp" />
                     <img
@@ -47,17 +47,6 @@
                     />
                 </picture>
             </div>
-            <div class="scene-controls">
-                <button type="button" class="sound" aria-label="Sea sounds" aria-pressed="false" data-tip="Sound on">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 10v4" />
-                        <path d="M7.5 6v12" />
-                        <path d="M12 3v18" />
-                        <path d="M16.5 6v12" />
-                        <path d="M21 10v4" />
-                    </svg>
-                </button>
-            </div>
         </div>
 
         <main class="portfolio">
@@ -67,42 +56,92 @@
             </header>
 
             <div class="content">
-                <div class="index">
+                <div class="overview">
                     <div class="bio">
                         <p>
-                            At <a href="https://molhamteam.com/en" target="_blank" rel="noopener">Molham Team</a>, I
-                            lead development of the apps we use to buy supplies and manage aid cases. I also built our
-                            mobile survey app so field teams can keep working when they lose signal.
+                            I currently work at
+                            <a href="https://molhamteam.com/en" target="_blank" rel="noopener">Molham Team</a>, building
+                            web and mobile tools for caseworkers, volunteers, and finance staff.
                         </p>
                         <p>
-                            I’m working on my master’s in software engineering at
+                            I’m pursuing a master’s in software engineering at
                             <a href="https://sakarya.edu.tr/" target="_blank" rel="noopener">Sakarya University</a>.
                         </p>
                     </div>
-                    <section class="work" aria-labelledby="selected">
-                        <h2 id="selected">Selected work</h2>
-                        <ul>
-                            <li><button type="button" data-project="gitorian">Gitorian</button></li>
-                            <li><button type="button" data-project="riwaq">Riwaq Buildings</button></li>
-                            <li><button type="button" data-project="slick">Slick ERP</button></li>
-                            <li><button type="button" data-project="procurement">Procurement</button></li>
-                            <li><button type="button" data-project="surveys">Field Surveys</button></li>
-                        </ul>
-                    </section>
                 </div>
-
-                <section id="project" aria-labelledby="project-name" hidden>
-                    <button type="button" class="back">
-                        <svg aria-hidden="true"><use href="#arrow" /></svg> All work
-                    </button>
-                    <div class="story">
-                        <h2 id="project-name" tabindex="-1"></h2>
-                        <div class="notes"></div>
-                        <div class="visit"></div>
-                    </div>
-                    <button type="button" class="next">
-                        <span></span> <svg aria-hidden="true"><use href="#arrow" /></svg>
-                    </button>
+                <section class="work" aria-labelledby="selected">
+                    <h2 id="selected">Selected work</h2>
+                    <ul>
+                        <li>
+                            <div class="project" data-project="slick">
+                                <img src="/marks/slick.svg" alt="" />
+                                <span class="project-title">Slick ERP</span>
+                                <span class="project-subtitle">Aid operations</span>
+                                <span class="project-copy">
+                                    I lead development of the system Molham Team uses to manage aid cases, sponsorships,
+                                    data collection, staff records, and tasks.
+                                </span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="project" data-project="surveys">
+                                <img src="/marks/surveys.svg" alt="" />
+                                <span class="project-title">Slick Surveys</span>
+                                <span class="project-subtitle">Offline data collection</span>
+                                <span class="project-copy">
+                                    I built the survey editor in Slick ERP and a mobile app for staff and volunteers to
+                                    collect family data offline and sync it later.
+                                </span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="project" data-project="procurement">
+                                <img src="/marks/procurement.svg" alt="" />
+                                <span class="project-title">Procurement / SCM</span>
+                                <span class="project-subtitle">Purchasing &amp; finance</span>
+                                <span class="project-copy">
+                                    I developed tools for Molham Team to manage purchase requests, collect supplier
+                                    quotes, compare bids, approve orders, and request payment.
+                                </span>
+                            </div>
+                        </li>
+                        <li>
+                            <a
+                                class="project"
+                                data-project="gitorian"
+                                href="https://gitorian.netlify.app/"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                <img src="/marks/gitorian.svg" alt="" />
+                                <span class="project-title">Gitorian</span>
+                                <span class="project-subtitle">Developer journal</span>
+                                <svg aria-hidden="true"><use href="#out" /></svg>
+                                <span class="project-copy">
+                                    I built a desktop journal for developers that links weekly notes to code changes and
+                                    reviews across projects.
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                class="project"
+                                data-project="riwaq"
+                                href="https://riwaqbuildings.com/"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                <img src="/marks/riwaq.svg" alt="" />
+                                <span class="project-title">Riwaq Buildings</span>
+                                <span class="project-subtitle">Web &amp; publishing</span>
+                                <svg aria-hidden="true"><use href="#out" /></svg>
+                                <span class="project-copy">
+                                    For Riwaq, a contractor in Aleppo, I built a website and tools for project
+                                    inquiries, email, and social media publishing.
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
                 </section>
             </div>
 
@@ -157,6 +196,5 @@
                 ></a>
             </footer>
         </main>
-        <div class="notice" role="status"></div>
     </body>
 </html>
