@@ -50,14 +50,14 @@
         linear-gradient(90deg, #070b0da1 0%, #070b0d5b 27%, #070b0b04 47%, transparent 75%, #1515105e 95%, #100e0b9b),
         linear-gradient(0deg, #06080a7d, transparent 24%, transparent 86%, #1a16141c);
 }
-@media (min-width: 600px) and (max-aspect-ratio: 7/5) {
+@media (min-width: 560px) and (max-aspect-ratio: 7/5) {
     .room::after {
         background:
             linear-gradient(90deg, #0a0d0ec7, #0c0d0c67 34%, transparent 50%, transparent 77%, #15141164),
             linear-gradient(0deg, #06080a7d, transparent 25%);
     }
 }
-@media (min-width: 600px) and (max-width: 759px) and (aspect-ratio>1/1) {
+@media (min-width: 560px) and (max-width: 759px) and (aspect-ratio>1/1) {
     .backdrop {
         left: calc(52vw - var(--art-width) * 0.448);
     }
@@ -65,17 +65,26 @@
         background: linear-gradient(90deg, #090c0ec2, #100d0b66 43%, transparent 62%, transparent 80%, #15141164);
     }
 }
-@media (max-width: 599px), (max-aspect-ratio: 1/1) {
-    :root {
-        --fold: clamp(61vw, 51svh, 88vw);
+@media (max-width: 559px), (max-aspect-ratio: 1/1) {
+    /* Give the window the space left above the content. The light still extends
+       behind the text, and short screens keep enough of the scene to scroll. */
+    body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100svh;
     }
     .room {
-        position: absolute;
-        height: calc(var(--fold) + 72vw);
         --art-width: 100vw;
+        --overlap: min(72vw, 29rem);
+        position: relative;
+        inset: auto;
+        flex: 1 0 calc(min(54vw, 25svh) + var(--overlap));
+        max-height: calc(88vw + var(--overlap));
+        margin-bottom: calc(-1 * var(--overlap));
     }
     .backdrop {
-        top: calc(var(--fold) - 88vw);
+        /* Crop a little above the sill and a little below it on short screens. */
+        top: calc((100% - var(--overlap) - 88vw) * 0.72);
         left: 0;
         height: 160vw;
         transform: none;
@@ -83,7 +92,14 @@
     }
     .room::after {
         background:
-            linear-gradient(0deg, var(--bg), #0c0b0ab8 29vw, #0c0b0a8f 65vw, #0c0b0a8f 74vw, transparent 100vw),
+            linear-gradient(
+                0deg,
+                var(--bg),
+                #0c0b0ab8 calc(var(--overlap) * 0.4),
+                #0c0b0a8f calc(var(--overlap) * 0.9),
+                #0c0b0a8f calc(var(--overlap) + 2vw),
+                transparent calc(var(--overlap) + 28vw)
+            ),
             linear-gradient(270deg, #0d0e1032, transparent 12%);
     }
 }

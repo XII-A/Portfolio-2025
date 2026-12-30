@@ -15,8 +15,9 @@ pnpm dev
 
 ## Edit the page
 
-- The introduction, projects, descriptions, destinations and contact links are in [index.html](index.html). Use a normal link for public projects and a plain block for internal work. Project marks live in [public/marks](public/marks).
-- On a wide screen with a precise pointer, [projects.ts](src/projects.ts) previews the focused or hovered project above the list. The arrow keys move between projects and Escape restores the biography. Touch, portrait and short layouts keep each description beside its title. The links and inline descriptions work without JavaScript.
+- The introduction, projects, descriptions, destinations and contact links are in [index.html](index.html). Only public projects include a `.project-link` arrow. Project marks live in [public/marks](public/marks).
+- [projects.ts](src/projects.ts) shows one description in place of the biography. Hover or focus a project to preview it. Use the arrow keys to move between projects and Escape to restore the biography. On desktop, the whole public project row links out.
+- On touchscreens and compact layouts, tap a project to preview it, then tap it again or tap outside the list to restore the biography. The arrow opens the site directly. Without JavaScript, the descriptions appear under each title and the links still work.
 - [app.css](src/styles/app.css) sets Instrument Sans and the interaction states. Supported browsers use [Emil Kowalski’s additive blending technique](https://x.com/emilkowalski/status/2132510977698783668) so the introduction, project names and descriptions pick up light from the room. Project marks retain their own colors. Solid colors serve as a fallback.
 - [room.css](src/styles/room.css) positions a separate picture for each camera. Keep the picture media query and the layout media query in sync.
 - [src/room](src/room) animates the two curtains, shafts of sunlight, ivy, shadows and drifting dust with a shared breeze. The camera stays fixed. The original image appears first and stays visible with reduced motion, without WebGL 2, or if an extra layer fails to load.

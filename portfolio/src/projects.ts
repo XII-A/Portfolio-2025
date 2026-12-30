@@ -2,11 +2,11 @@ export function setupProjects() {
     const content = document.querySelector<HTMLElement>('.content')!
     const overview = content.querySelector<HTMLElement>('.overview')!
     const rows = Array.from(content.querySelectorAll<HTMLElement>('.project'))
-    // Keep the description beside its project whenever the overview might be offscreen.
-    const desktop = matchMedia(
-        '(hover: hover) and (pointer: fine) and (min-width: 760px) and (min-height: 560px) and (aspect-ratio > 1/1)'
-    )
+    const hover = matchMedia('(hover: hover) and (pointer: fine)')
+    // Give the preview and the external link distinct targets on touch and compact layouts.
+    const split = matchMedia('(any-pointer: coarse), (hover: none), (max-width: 759px), (max-aspect-ratio: 1/1)')
     let current: HTMLElement | undefined
+    let selected: HTMLElement | undefined
     let pending = 0
 
     function show(row?: HTMLElement, delay = 0) {
@@ -15,25 +15,32 @@ export function setupProjects() {
         current = row
         row?.setAttribute('data-active', '')
 
-        // Respond to the pointer immediately, but keep the last text readable
-        // while it crosses several rows. Keyboard navigation skips the wait.
+        // Keep the last description readable while the pointer crosses several rows.
         function reveal() {
             overview.classList.toggle('previewing', !!row)
-            previews.forEach((preview, index) => preview.classList.toggle('visible', rows[index] === row))
+            projects.forEach(({ preview, item }) => preview.classList.toggle('visible', item === row))
         }
         if (delay) pending = window.setTimeout(reveal, delay)
         else reveal()
     }
 
-    const previews = rows.map((row, index) => {
-        const title = row.querySelector<HTMLElement>('.project-title')!
-        const copy = row.querySelector<HTMLElement>('.project-copy')!
-        if (!(row instanceof HTMLAnchorElement)) title.id = row.dataset.project + '-title'
-        copy.id = row.dataset.project + '-copy'
-        row.style.setProperty('--order', String(index))
+    function select(row?: HTMLElement) {
+        selected = row
+        for (const { item, button } of projects) button.setAttribute('aria-pressed', String(item === row))
+        show(row)
+    }
 
-        // The original is the accessible description and the inline mobile copy.
-        // Stack the visual previews in one grid cell so even the longest one fits.
+    const projects = rows.map((item, index) => {
+        const mark = item.querySelector('img')!
+        const title = item.querySelector<HTMLElement>('.project-title')!
+        const subtitle = item.querySelector<HTMLElement>('.project-subtitle')!
+        const copy = item.querySelector<HTMLElement>('.project-copy')!
+        const link = item.querySelector('a')
+        title.id = item.dataset.project + '-title'
+        copy.id = item.dataset.project + '-copy'
+        item.style.setProperty('--order', String(index))
+
+        // All previews share a grid cell. The longest one reserves space for the others.
         const preview = document.createElement('div')
         preview.className = 'preview'
         preview.setAttribute('aria-hidden', 'true')
@@ -44,51 +51,79 @@ export function setupProjects() {
         preview.append(name, description)
         overview.append(preview)
 
-        row.addEventListener('pointerenter', (event) => {
-            if (desktop.matches && event.pointerType !== 'touch') show(row, 75)
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.setAttribute('aria-describedby', copy.id)
+        button.addEventListener('click', () => {
+            select(selected === item ? undefined : item)
+            // A short landscape viewport may have scrolled past the overview.
+            const details = selected ? preview : overview
+            if (details.getBoundingClientRect().top < 0) {
+                const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+                details.scrollIntoView({ block: 'nearest', behavior: reduced ? 'instant' : 'smooth' })
+            }
         })
-        row.addEventListener('pointerleave', (event) => {
-            if (current === row && event.pointerType !== 'touch') show(undefined, 75)
+        item.addEventListener('pointerenter', (event) => {
+            if (hover.matches && event.pointerType !== 'touch') show(item, 75)
         })
-        row.addEventListener('focus', () => {
-            if (desktop.matches) show(row)
+        item.addEventListener('pointerleave', (event) => {
+            if (current === item && event.pointerType !== 'touch') show(selected, 75)
         })
-        row.addEventListener('blur', () => {
-            if (current === row) show()
+        item.addEventListener('focusin', (event) => {
+            if (!split.matches || (event.target as HTMLElement).matches(':focus-visible')) show(item)
         })
-        row.addEventListener('keydown', (event) => {
-            if (!desktop.matches || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        item.addEventListener('focusout', () => {
+            if (current === item) show(selected)
+        })
+        item.addEventListener('keydown', (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
             const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
             if (!step) return
             event.preventDefault()
-            rows[(index + step + rows.length) % rows.length]!.focus()
+            const next = projects[(index + step + rows.length) % rows.length]!
+            const target = split.matches ? next.button : (next.link ?? next.item)
+            target.focus()
         })
-        return preview
+
+        function arrange() {
+            const target = link ?? item
+            if (split.matches) {
+                target.removeAttribute('aria-describedby')
+                item.removeAttribute('role')
+                item.removeAttribute('aria-labelledby')
+                item.removeAttribute('tabindex')
+                button.append(mark, title, subtitle)
+                item.prepend(button)
+            } else {
+                button.replaceWith(mark, title, subtitle)
+                target.setAttribute('aria-describedby', copy.id)
+                if (!link) {
+                    item.setAttribute('role', 'group')
+                    item.setAttribute('aria-labelledby', title.id)
+                    item.tabIndex = 0
+                }
+            }
+        }
+        return { item, button, link, preview, arrange }
     })
 
     function sync() {
-        show()
-        content.classList.toggle('with-previews', desktop.matches)
-        for (const row of rows) {
-            if (desktop.matches) row.setAttribute('aria-describedby', row.dataset.project + '-copy')
-            else row.removeAttribute('aria-describedby')
-            // Links already get their accessible name from all their visible text.
-            if (row instanceof HTMLAnchorElement) continue
-            if (desktop.matches) {
-                row.setAttribute('role', 'group')
-                row.setAttribute('aria-labelledby', row.dataset.project + '-title')
-                row.tabIndex = 0
-            } else {
-                row.removeAttribute('role')
-                row.removeAttribute('aria-labelledby')
-                row.removeAttribute('tabindex')
-            }
-        }
+        select()
+        content.classList.toggle('split-actions', split.matches)
+        for (const project of projects) project.arrange()
+    }
+    function dismissOutside(event: Event) {
+        if (selected && event.target instanceof Element && !event.target.closest('.project')) select()
     }
 
+    // WebKit delivers taps on non-interactive areas to body. Wait for click so
+    // the same tap cannot activate a bio link as the preview disappears.
+    document.body.addEventListener('click', dismissOutside)
+    document.addEventListener('focusin', dismissOutside)
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') show()
+        if (event.key === 'Escape') select()
     })
-    desktop.addEventListener('change', sync)
+    split.addEventListener('change', sync)
+    content.classList.add('with-previews')
     sync()
 }

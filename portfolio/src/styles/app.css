@@ -19,7 +19,7 @@
     --ease-out: cubic-bezier(0.21, 0.9, 0.3, 1);
     --gutter: clamp(40px, 6vw, 176px);
     --inset: max(var(--gutter), env(safe-area-inset-left, 0px));
-    --edge: clamp(32px, 8.6vh, 124px);
+    --edge: clamp(32px, 8.6svh, 124px);
     --column: min(35.5vw, 29rem);
     --title: clamp(1.54rem, 2.26vw, 2.24rem);
     font:
@@ -125,6 +125,10 @@ h1 {
     flex: 1;
     padding-block: clamp(36px, 5vh, 72px);
 }
+.overview,
+.preview {
+    scroll-margin-top: max(8px, env(safe-area-inset-top, 0px));
+}
 .overview {
     display: grid;
     max-width: 49ch;
@@ -202,6 +206,7 @@ h1 {
     margin-top: 1.4em;
 }
 .project {
+    position: relative;
     display: grid;
     grid-template-columns: 1.24em 1fr 1em;
     align-items: center;
@@ -241,22 +246,34 @@ h1 {
 .project-subtitle {
     display: none;
 }
+.project-link {
+    display: grid;
+    place-items: center end;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+.content:not(.with-previews) .project-link {
+    align-items: start;
+    padding-top: 0.22em;
+}
 .project svg {
     color: var(--ink);
     opacity: 0.74;
     width: 0.86em;
     height: 0.86em;
-    justify-self: end;
     transition:
         opacity 0.16s,
         transform 0.26s var(--ease-out),
         color 0.16s;
 }
-.project:focus-visible {
+.project:focus-visible,
+.project-link:focus-visible {
     outline-width: 1px;
     outline-offset: 3px;
 }
 .with-previews .work ul {
+    container-type: inline-size;
     width: min(100%, 25rem);
 }
 .with-previews .work li {
@@ -281,7 +298,7 @@ h1 {
         color 0.22s,
         transform 0.3s var(--ease);
 }
-.with-previews div.project .project-subtitle {
+.with-previews .project:not(:has(.project-link)) .project-subtitle {
     grid-column: 3 / -1;
 }
 .project-title {
@@ -303,10 +320,10 @@ h1 {
     transform: translateX(3px);
     transition-delay: 25ms;
 }
-a.project:active {
+.with-previews:not(.split-actions) .project:has(.project-link:active) {
     scale: 0.983;
 }
-a.project:active .project-title,
+.project:has(.project-link:active) .project-title,
 .bio a:active,
 .links a:active {
     color: var(--sun);
@@ -315,6 +332,82 @@ a.project:active .project-title,
     opacity: 1;
     color: var(--sun);
     transform: translate(2px, -2px);
+}
+.split-actions .project {
+    display: flex;
+    align-items: stretch;
+    min-height: 44px;
+    margin-right: -12px;
+    gap: 0;
+}
+.project button {
+    display: grid;
+    grid-template-columns: 1.24em 9.55em 1fr;
+    align-items: center;
+    gap: 0.62em;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    letter-spacing: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transform-origin: left center;
+    transition: scale 0.12s var(--ease-out);
+}
+.project button:active {
+    scale: 0.98;
+}
+.project button:active .project-title,
+.project button[aria-pressed='true'] .project-title {
+    color: var(--sun);
+}
+.split-actions .project-subtitle {
+    font-size: 0.87rem;
+}
+.split-actions .project-link {
+    position: relative;
+    inset: auto;
+    place-items: center;
+    width: 44px;
+    flex: none;
+}
+.split-actions .project-link::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid #fff3d935;
+    border-radius: 50%;
+    transition:
+        background 0.14s,
+        border-color 0.14s;
+}
+.split-actions .project[data-active] svg {
+    transform: none;
+}
+.split-actions .project[data-active] .project-link::before {
+    border-color: #ffdda177;
+}
+.split-actions .project-link:active {
+    scale: 0.92;
+}
+.split-actions .project-link:is(:active, :focus-visible)::before {
+    border-color: var(--sun);
+    background: #ffdda116;
+}
+.split-actions .project-link:focus-visible {
+    outline: none;
+}
+.split-actions .project-link:focus-visible::before {
+    outline: 2px solid var(--sun);
+    outline-offset: 2px;
 }
 .cv svg {
     width: 0.86em;
@@ -370,7 +463,7 @@ a.project:active .project-title,
 .intro > *,
 .bio,
 .work h2,
-.project > *,
+.project :is(img, .project-title, .project-subtitle, .project-copy, svg),
 .links {
     translate: 0 0;
     animation: arrive 0.68s var(--ease) backwards;
@@ -387,7 +480,7 @@ a.project:active .project-title,
 .work h2 {
     animation-delay: 0.29s;
 }
-.project > * {
+.project :is(img, .project-title, .project-subtitle, .project-copy, svg) {
     animation-delay: calc(0.31s + var(--order, 0) * 0.037s);
 }
 .links {
@@ -415,7 +508,7 @@ a.project:active .project-title,
         transition-delay: 0.24s;
     }
     .cv:hover svg,
-    a.project:hover svg {
+    .project-link:hover svg {
         color: var(--sun);
         opacity: 1;
         transform: translate(2px, -2px);
@@ -469,7 +562,7 @@ a.project:active .project-title,
         --column: 38vw;
         --title: 2.62vw;
     }
-    .with-previews .project {
+    .with-previews:not(.split-actions) .project {
         grid-template-columns: 1.24em 9.4em 1fr 0.88em;
         column-gap: 0.58em;
     }
@@ -478,14 +571,14 @@ a.project:active .project-title,
     }
 }
 @media (max-width: 890px) {
-    .with-previews .project {
+    .with-previews:not(.split-actions) .project {
         grid-template-columns: 1.24em 1fr 1em;
     }
-    .with-previews .project-subtitle {
+    .with-previews:not(.split-actions) .project-subtitle {
         display: none;
     }
 }
-@media (max-height: 720px) and (min-width: 600px) {
+@media (max-height: 720px) and (min-width: 560px) {
     :root {
         --edge: max(26px, 6svh);
     }
@@ -495,17 +588,17 @@ a.project:active .project-title,
     .work {
         margin-top: 26px;
     }
-    .with-previews .project {
+    .with-previews:not(.split-actions) .project {
         min-height: 35px;
     }
     .work h2 {
         margin-bottom: 6px;
     }
 }
-@media (min-width: 600px) and (max-width: 759px) and (aspect-ratio > 1/1) {
+@media (min-width: 560px) and (max-width: 759px) and (aspect-ratio > 1/1) {
     :root {
         --gutter: 4vw;
-        --column: 43vw;
+        --column: max(43vw, 18.7rem);
         --title: 3vw;
         font-size: 0.875rem;
     }
@@ -516,7 +609,7 @@ a.project:active .project-title,
         width: 100%;
     }
 }
-@media (max-width: 599px), (max-aspect-ratio: 1/1) {
+@media (max-width: 559px), (max-aspect-ratio: 1/1) {
     :root {
         --gutter: max(6.67vw, (100vw - 500px)/2);
         --title: min(6.37vw, 2.1rem);
@@ -524,21 +617,23 @@ a.project:active .project-title,
     }
     .portfolio {
         width: 100%;
-        padding: max(var(--fold), env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px))
-            max(22px, env(safe-area-inset-bottom, 0px)) var(--inset);
+        flex: none;
+        min-height: auto;
+        padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px))
+            var(--inset);
     }
     .content {
         align-content: start;
-        padding-block: 26px;
+        padding-block: clamp(16px, 2.5svh, 26px) clamp(10px, 1.9svh, 24px);
     }
     .overview {
         max-width: none;
     }
     .work {
-        margin-top: 30px;
+        margin-top: clamp(18px, 2.6svh, 30px);
     }
     .work h2 {
-        margin-bottom: 1.1em;
+        margin-bottom: 6px;
     }
     .links {
         width: 100%;
@@ -547,7 +642,57 @@ a.project:active .project-title,
         margin-left: auto;
     }
 }
-@media (max-width: 370px), (aspect-ratio > 1/1) and (min-width: 600px) and (max-width: 845px) {
+@media (max-height: 480px), (max-height: 730px) and (max-width: 559px) {
+    .overview {
+        line-height: 1.38;
+    }
+    .bio p + p {
+        margin-top: 0.55em;
+    }
+    .work {
+        margin-top: 12px;
+    }
+    .work h2 {
+        margin-bottom: 3px;
+    }
+}
+@media (max-height: 730px) and (max-width: 559px) {
+    .portfolio {
+        padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    }
+    .content {
+        padding-block: 12px 10px;
+    }
+}
+/* In landscape, keep the selected row close to its description. */
+@media (max-height: 380px) and (min-width: 560px) {
+    .split-actions .overview {
+        align-items: end;
+    }
+    .split-actions .work {
+        margin-top: 8px;
+    }
+}
+@media (max-height: 350px) and (min-width: 560px) {
+    .split-actions .work h2 {
+        position: absolute;
+        clip-path: inset(50%);
+    }
+}
+@media (max-width: 345px) {
+    :root {
+        font-size: 0.875rem;
+    }
+}
+@container (width < 21.4em) {
+    .project button {
+        grid-template-columns: 1.24em 1fr;
+    }
+    .split-actions .project-subtitle {
+        display: none;
+    }
+}
+@media (max-width: 370px), (aspect-ratio > 1/1) and (min-width: 560px) and (max-width: 845px) {
     .links a {
         width: 39px;
     }
@@ -571,13 +716,15 @@ a.project:active .project-title,
         translate: none;
         filter: none;
     }
-    a.project:active,
+    .with-previews:not(.split-actions) .project:has(.project-link:active),
+    .project button:active,
+    .split-actions .project-link:active,
     .links a:active {
         scale: 1;
     }
     @media (hover: hover) and (pointer: fine) {
         .links a:hover,
-        a.project:hover svg,
+        .project-link:hover svg,
         .links .cv:hover svg {
             transform: none;
         }
