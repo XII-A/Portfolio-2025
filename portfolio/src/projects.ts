@@ -1,5 +1,5 @@
-export function setupProjects() {
-    const content = document.querySelector<HTMLElement>('.content')!
+export function setupProjects(portfolio: HTMLElement) {
+    const content = portfolio.querySelector<HTMLElement>('.content')!
     const overview = content.querySelector<HTMLElement>('.overview')!
     const rows = Array.from(content.querySelectorAll<HTMLElement>('.project'))
     const hover = matchMedia('(hover: hover) and (pointer: fine)')
@@ -54,20 +54,25 @@ export function setupProjects() {
         const button = document.createElement('button')
         button.type = 'button'
         button.setAttribute('aria-describedby', copy.id)
-        button.addEventListener('click', () => {
+        button.addEventListener('click', (event) => {
             select(selected === item ? undefined : item)
             // A short landscape viewport may have scrolled past the overview.
             const details = selected ? preview : overview
             if (details.getBoundingClientRect().top < 0) {
-                const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-                details.scrollIntoView({ block: 'nearest', behavior: reduced ? 'instant' : 'smooth' })
+                const instant = event.detail === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches
+                details.scrollIntoView({ block: 'nearest', behavior: instant ? 'instant' : 'smooth' })
             }
         })
-        item.addEventListener('pointerenter', (event) => {
-            if (hover.matches && event.pointerType !== 'touch') show(item, 75)
-        })
+        function point(event: PointerEvent) {
+            if (current === item || !hover.matches || event.pointerType === 'touch') return
+            if (!portfolio.hasAttribute('data-keyboard')) show(item, 75)
+        }
+        item.addEventListener('pointerenter', point)
+        // After keyboard navigation the mouse may still be inside this row.
+        item.addEventListener('pointermove', point)
         item.addEventListener('pointerleave', (event) => {
-            if (current === item && event.pointerType !== 'touch') show(selected, 75)
+            if (current !== item || event.pointerType === 'touch' || portfolio.hasAttribute('data-keyboard')) return
+            show(selected, 75)
         })
         item.addEventListener('focusin', (event) => {
             if (!split.matches || (event.target as HTMLElement).matches(':focus-visible')) show(item)
@@ -113,7 +118,9 @@ export function setupProjects() {
         for (const project of projects) project.arrange()
     }
     function dismissOutside(event: Event) {
-        if (selected && event.target instanceof Element && !event.target.closest('.project')) select()
+        // Tabbing into the bio can interrupt a pointer preview, even with no pinned selection.
+        if (!selected && event.type !== 'focusin') return
+        if (event.target instanceof Element && !event.target.closest('.project')) select()
     }
 
     // WebKit delivers taps on non-interactive areas to body. Wait for click so
