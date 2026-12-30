@@ -22,6 +22,47 @@ async function checkView(page: Page, width: number, height: number, portrait: bo
 test.describe('touch screens', () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
+    test('phone layouts leave room for browser controls and carry the light into the list', async ({ page }) => {
+        await page.goto('/')
+        await page.evaluate(() => document.fonts.ready)
+        // The same phone can have several usable heights as the address bar changes.
+        for (const [width, height] of [
+            [430, 776],
+            [430, 786],
+            [430, 932],
+            [430, 752],
+            [390, 844],
+            [375, 667]
+        ] as const) {
+            await page.setViewportSize({ width, height })
+            const layout = await page.evaluate(() => {
+                const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+                const title = document.querySelector('[data-project=procurement] .project-title')!
+                const text = document.createRange()
+                text.selectNodeContents(title)
+                const room = bounds('.room')
+                const photo = bounds('.backdrop')
+                return {
+                    height: document.documentElement.scrollHeight,
+                    footerSpace: innerHeight - bounds('.links').bottom,
+                    gap:
+                        bounds('[data-project=procurement] .project-subtitle').left -
+                        text.getBoundingClientRect().right,
+                    overlap: room.bottom - bounds('[data-project=surveys]').top,
+                    coversRoom: photo.top <= room.top && photo.bottom >= room.bottom - 1,
+                    coversViewport:
+                        room.top === 0 && room.width === innerWidth && document.body.offsetHeight >= innerHeight
+                }
+            })
+            expect(layout.height).toBeLessThanOrEqual(height + 1)
+            expect(layout.footerSpace).toBeGreaterThanOrEqual(43)
+            expect(layout.gap).toBeGreaterThanOrEqual(20)
+            expect(layout.overlap).toBeGreaterThan(0)
+            expect(layout.coversRoom).toBe(true)
+            expect(layout.coversViewport).toBe(true)
+        }
+    })
+
     test('the right camera loads on a phone and a tablet, even when rotating', async ({ page }) => {
         const requests: string[] = []
         page.on('request', (request) => {

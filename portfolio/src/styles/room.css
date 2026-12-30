@@ -121,24 +121,27 @@
     /* Give the window the space left above the content. The light still extends
        behind the text, and short screens keep enough of the scene to scroll. */
     body {
-        --overlap: min(72vw, 29rem);
+        --overlap: min(88vw, 29rem);
         display: flex;
         flex-direction: column;
-        min-height: 100svh;
+        min-height: 100dvh;
     }
     .room {
-        --art-width: 100vw;
+        /* The portrait is 168vw tall at this scale. Reserve the lower 88vw
+           for the light across the text, even on the tallest phones. */
+        --art-width: 105vw;
+        --window-height: 80vw;
         position: relative;
         inset: auto;
-        flex: 1 0 calc(min(54vw, 25svh) + var(--overlap));
-        max-height: calc(88vw + var(--overlap));
+        flex: 1 0 calc(min(43vw, 20svh) + var(--overlap));
+        max-height: calc(var(--window-height) + var(--overlap));
         margin-bottom: calc(-1 * var(--overlap));
     }
     .backdrop {
         /* Crop a little above the sill and a little below it on short screens. */
-        top: calc((100% - var(--overlap) - 88vw) * 0.72);
-        left: 0;
-        height: 160vw;
+        top: calc((100% - var(--overlap) - var(--window-height)) * 0.88);
+        left: calc((100% - var(--art-width)) / 2);
+        height: calc(var(--art-width) * 1.6);
         transform: none;
         mask-image: none;
     }
@@ -150,11 +153,45 @@
             linear-gradient(
                 0deg,
                 var(--fade, var(--bg)),
-                #0c0b0a9e calc(var(--overlap) * 0.4),
-                #0c0b0aa1 calc(var(--overlap) * 0.9),
-                #0c0b0a9e calc(var(--overlap) + 2vw),
-                transparent calc(var(--overlap) + 28vw)
+                #0c0b0abc calc(var(--overlap) * 0.26),
+                #0c0b0aa3 calc(var(--overlap) * 0.45),
+                #0c0b0aab calc(var(--overlap) * 0.85),
+                #0c0b0aa6 calc(var(--overlap) + 3vw),
+                transparent calc(var(--overlap) + 25vw)
             ),
             linear-gradient(270deg, #0d0e1032, transparent 12%);
+    }
+}
+
+/* Safari can extend a solid, fixed edge behind its controls. Fade the window
+   into the same warm shade and keep both edges clear of touch targets. */
+@media (max-width: 559px) and (pointer: coarse) {
+    body {
+        --window-edge: #1c1711;
+    }
+    body::before,
+    body::after {
+        content: '';
+        position: fixed;
+        inset-inline: 0;
+        height: 6px;
+        z-index: 3;
+        pointer-events: none;
+    }
+    body::before {
+        top: 0;
+        background: var(--window-edge);
+    }
+    body::after {
+        bottom: 0;
+        background: var(--bg);
+    }
+    .room::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 1;
+        height: 16vw;
+        background: linear-gradient(var(--window-edge) 6px, #1c17116b 43%, transparent);
     }
 }
