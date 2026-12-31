@@ -38,6 +38,7 @@ test.describe('touch screens', () => {
             [430, 786],
             [430, 932],
             [430, 752],
+            [430, 612], // X's in-app browser with the post visible
             [390, 844],
             [375, 667],
             [360, 640],
@@ -66,6 +67,41 @@ test.describe('touch screens', () => {
             expect(layout.subtitles).toBe(false)
             expect(layout.coversRoom).toBe(true)
             expect(layout.coversViewport).toBe(true)
+        }
+    })
+
+    test('the wall meets the browser controls in the same color as the page', async ({ page }) => {
+        await page.goto('/')
+        for (const height of [776, 612]) {
+            await page.setViewportSize({ width: 430, height })
+            const edges = await page.evaluate(() => {
+                const color = getComputedStyle(document.documentElement).backgroundColor
+                const fade = getComputedStyle(document.querySelector('.room')!, '::after')
+                const strip = (edge: 'top' | 'bottom') => {
+                    const style = getComputedStyle(document.body, edge === 'top' ? '::before' : '::after')
+                    return [
+                        style.position,
+                        style[edge],
+                        style.backgroundColor,
+                        style.pointerEvents,
+                        parseFloat(style.height)
+                    ]
+                }
+                return {
+                    color,
+                    body: getComputedStyle(document.body).backgroundColor,
+                    fade: fade.content !== 'none' && fade.backgroundImage.includes(color),
+                    top: strip('top'),
+                    bottom: strip('bottom')
+                }
+            })
+            expect(edges.color).not.toBe('rgb(0, 0, 0)')
+            expect(edges.body).toBe(edges.color)
+            expect(edges.fade).toBe(true)
+            for (const strip of [edges.top, edges.bottom]) {
+                expect(strip.slice(0, 4)).toEqual(['fixed', '0px', edges.color, 'none'])
+                expect(strip[4]).toBeGreaterThanOrEqual(5)
+            }
         }
     })
 

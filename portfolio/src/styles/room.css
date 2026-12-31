@@ -165,34 +165,41 @@
 
 /* Safari can extend a solid, fixed edge behind its controls. Fade the window
    into the same warm shade and keep both edges clear of touch targets. */
-@media (max-width: 559px) and (orientation: landscape) and (pointer: coarse) {
+@media (max-width: 559px) and (pointer: coarse) {
     body {
-        --window-edge: #1c1711;
+        --edge-strip: 6px;
     }
     body::before,
     body::after {
         content: '';
         position: fixed;
         inset-inline: 0;
-        height: 6px;
+        height: var(--edge-strip);
+        background-color: var(--bg);
         z-index: 3;
         pointer-events: none;
     }
     body::before {
         top: 0;
-        background: var(--window-edge);
     }
     body::after {
         bottom: 0;
-        background: var(--bg);
     }
-    .room::before {
-        content: '';
-        position: absolute;
-        inset: 0 0 auto;
-        z-index: 1;
-        height: 16vw;
-        background: linear-gradient(var(--window-edge) 6px, #1c17116b 43%, transparent);
+    @media (orientation: landscape) {
+        body {
+            --window-edge: #1c1711;
+        }
+        body::before {
+            background-color: var(--window-edge);
+        }
+        .room::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
+            z-index: 1;
+            height: 16vw;
+            background: linear-gradient(var(--window-edge) var(--edge-strip), #1c17116b 43%, transparent);
+        }
     }
 }
 
@@ -201,7 +208,7 @@
 @media (max-width: 559px) and (orientation: portrait) {
     .room {
         --art-width: max(100vw, 100dvh * 624 / 1350);
-        background: #000;
+        background: transparent;
     }
     .backdrop {
         height: calc(var(--art-width) * 1350 / 624);
@@ -212,6 +219,16 @@
     }
     .room::after {
         content: none;
+    }
+    @media (pointer: coarse) {
+        /* Fade the bright fabric and the last sunlit pane into the solid
+           strips. Keep the fade on the artwork, clear of the lettering. */
+        .room::after {
+            content: '';
+            background:
+                linear-gradient(to bottom, var(--bg) var(--edge-strip), transparent 48px),
+                linear-gradient(to top, var(--bg) var(--edge-strip), transparent 60px);
+        }
     }
     .sunprint {
         display: none;

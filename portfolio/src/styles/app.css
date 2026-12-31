@@ -618,7 +618,11 @@ h1 {
             }
         }
         @media (max-width: 559px) and (orientation: portrait) {
-            .room {
+            body {
+                background: var(--bg);
+            }
+            /* Keep the edge color opaque when the photograph is dimmed. */
+            .backdrop {
                 opacity: 0.82;
             }
             .portfolio {
@@ -840,6 +844,7 @@ h1 {
 }
 @media (max-width: 559px) and (orientation: portrait) {
     :root {
+        --bg: #16110c;
         /* Distribute extra height around the reading area and project list.
            Keep the controls clear of the browser even with a zero safe inset. */
         --extra: clamp(-99px, 100svh - 667px, 250px);
