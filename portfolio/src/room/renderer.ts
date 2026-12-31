@@ -174,6 +174,16 @@ export function renderer(canvas: HTMLCanvasElement) {
 
     const air: Air = { time: 0, pressure: 0, travel: 0, spill: 0, rays: new Float32Array(6) }
     let view = landscapeView
+    let lastFold = 0
+
+    // The leaves respond to wind pressure, the linen rustles as it moves
+    // in either direction. Ignore jumps between cameras and after pauses.
+    function rustle(dt: number, pressure: number, fold: number) {
+        const speed = dt ? Math.abs(fold - lastFold) / dt : 0
+        lastFold = fold
+        return Math.min(1, 0.57 * Math.abs(pressure) + 0.67 * speed)
+    }
+
     return {
         // The phone needs only one full-screen draw. Wait to compile the mesh
         // and dust programs until a rotation actually brings the window into view.
@@ -194,9 +204,12 @@ export function renderer(canvas: HTMLCanvasElement) {
             const t = air.time
             gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
             if (view === wallView) {
-                wall(view, { ...air, pressure: wallBreeze(t), travel: wallBreeze(Math.max(0, t - 0.24)) })
+                const pressure = wallBreeze(t)
+                const travel = wallBreeze(Math.max(0, t - 0.24))
+                wall(view, { ...air, pressure, travel })
                 gl.drawArrays(gl.TRIANGLES, 0, 3)
-                return
+                // Four poses on either side of the resting wall shadow.
+                return rustle(dt, pressure / 4, travel / 4)
             }
             air.pressure = breeze(t)
             air.travel += dt * (0.64 + 1.29 * air.pressure)
@@ -217,6 +230,8 @@ export function renderer(canvas: HTMLCanvasElement) {
             gl.bindVertexArray(null)
             motes(view, air)
             gl.drawArrays(gl.POINTS, 0, view.portrait ? 178 : 395)
+            // Same middle fold and pixel scale as the sunprint in light.glsl.
+            return rustle(dt, air.pressure, air.rays[2]! / (view.portrait ? 8 : 12))
         }
     }
 }

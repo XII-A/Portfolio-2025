@@ -13,7 +13,7 @@ async function cachedPhoto(src: string) {
 }
 
 // Keep the photograph in the DOM. It is also the reduced-motion and WebGL fallback.
-export function setupRoom(reduced: MediaQueryList) {
+export function setupRoom(reduced: MediaQueryList, setBreeze: (strength: number) => void) {
     const stage = document.querySelector<HTMLElement>('.backdrop')!
     const still = stage.querySelector<HTMLImageElement>('.still')!
     const sunprint = stage.querySelector<HTMLImageElement>('.sunprint')!
@@ -65,7 +65,7 @@ export function setupRoom(reduced: MediaQueryList) {
         if (room && now - last >= 1000 / 30 - 1) {
             const dt = last ? Math.min(1 / 6, (now - last) / 1000) : 0
             last = now
-            room.draw(dt)
+            setBreeze(room.draw(dt))
             if (!canvas.hasAttribute('data-ready')) canvas.dataset.ready = ''
         }
         frame = requestAnimationFrame(tick)
@@ -143,7 +143,9 @@ export function setupRoom(reduced: MediaQueryList) {
         // Never show the data half of the old lighting map while rotating.
         stage.toggleAttribute('data-unlit', !ready)
         if (!ready || reduced.matches || lost || painted !== still.currentSrc) canvas.removeAttribute('data-ready')
-        if (!ready || !onScreen || reduced.matches || document.hidden || lost) return
+        const paused = !ready || !onScreen || reduced.matches || document.hidden || lost
+        if (paused || painted !== still.currentSrc) setBreeze(0)
+        if (paused) return
         if (!started) {
             void mount()
             return

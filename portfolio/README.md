@@ -21,7 +21,15 @@ pnpm dev
 - [app.css](src/styles/app.css) sets Instrument Sans and the interaction states. The text and links stay in the DOM. A matte layer shades the whole column, including the marks, and the room casts light over it with [additive blending](https://x.com/emilkowalski/status/2132510977698783668). Contrast preferences and browsers without blend support use solid lettering.
 - [room.css](src/styles/room.css) positions a separate picture for each camera. Keep the picture media query and the layout media query in sync.
 - [src/room](src/room) animates the two curtains, shafts of sunlight, ivy, shadows and drifting dust with a shared breeze. The camera stays fixed. The original image appears first and stays visible with reduced motion, without WebGL 2, or if an extra layer fails to load.
-- [ambience.ts](src/ambience.ts) starts the shore loop when the page is visible. If the browser blocks audible autoplay, the first tap, click or keypress retries it. The loop pauses in background tabs and resumes on return. The audio came from OpenAI Sound and was edited into a loop.
+- [ambience.ts](src/ambience.ts) fades in the sound of a morning in Mersin. If the browser blocks audible autoplay, the first tap, click or keypress retries it. Playback pauses in background tabs and resumes on return.
+
+## Sound at the window
+
+The two loops in [public/room](public/room) were edited from original OpenAI Sound clips. `mersin.mp3` imagines a seventh-floor flat a few blocks inland. A pigeon coos on a nearby ledge, a teaspoon taps a tea glass, and the sound of traffic drifts up between the buildings. In the gaps, you can hear distant waves rolling in and receding.
+
+Playback fades in over five seconds. The minute-long apartment loop is mastered at about −53 LUFS so it stays quiet even when the device controls the playback volume. The site mix plays at about −54 LUFS. Web Audio caps the combined signal at −36 dBFS. Keep replacement files quiet enough that their peaks can coincide without reaching that ceiling.
+
+Only the soft fabric and leaf rustle in `linen.mp3` follows the animation. [renderer.ts](src/room/renderer.ts) combines the pressure on the ivy with the speed of the fold that casts the shadow. On phones it reads the delayed curtain pose from the wall animation. The player smooths the changes over 160 ms. Still views and browsers without Web Audio play the apartment ambience alone.
 
 ## Artwork
 
