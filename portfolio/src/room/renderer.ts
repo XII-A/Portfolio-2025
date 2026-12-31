@@ -3,6 +3,7 @@ import { makeIvy } from './ivy'
 import light from './light.glsl?raw'
 import roomVertex from './room.vert?raw'
 import roomFragment from './room.frag?raw'
+import wallFragment from './wall.frag?raw'
 import clothVertex from './cloth.vert?raw'
 import ivyVertex from './ivy.vert?raw'
 import surfaceFragment from './surface.frag?raw'
@@ -11,6 +12,15 @@ import dustFragment from './dust.frag?raw'
 
 type GL = WebGL2RenderingContext
 type Air = { time: number; pressure: number; travel: number; spill: number; rays: Float32Array }
+export type Camera = 'wall' | 'portrait' | 'landscape'
+const wallView = { width: 624, height: 1350, lens: 1305, portrait: true }
+
+// Signed positions in the nine rendered poses, with occasional longer lulls.
+function wallBreeze(t: number) {
+    return (
+        2.24 * Math.sin(0.963 * t) + 1.02 * Math.sin(1.59 * t) + 0.48 * Math.sin(0.39 * t) + 0.22 * Math.sin(2.47 * t)
+    )
+}
 
 async function material(gl: GL, vertex: string, fragment: string) {
     const program = gl.createProgram()!
@@ -134,7 +144,17 @@ function surfaces(gl: GL, view: View) {
     return { near, far, ivy: leaves.draw }
 }
 
-export async function renderer(canvas: HTMLCanvasElement) {
+async function windowMaterials(gl: GL) {
+    const [walls, fabric, foliage, motes] = await Promise.all([
+        material(gl, roomVertex, roomFragment),
+        material(gl, clothVertex, surfaceFragment),
+        material(gl, ivyVertex, surfaceFragment),
+        material(gl, dustVertex, dustFragment)
+    ])
+    return { walls, fabric, foliage, motes }
+}
+
+export function renderer(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', {
         alpha: false,
         antialias: false,
@@ -143,12 +163,8 @@ export async function renderer(canvas: HTMLCanvasElement) {
     })
     if (!gl) return null
 
-    const [walls, fabric, foliage, motes] = await Promise.all([
-        material(gl, roomVertex, roomFragment),
-        material(gl, clothVertex, surfaceFragment),
-        material(gl, ivyVertex, surfaceFragment),
-        material(gl, dustVertex, dustFragment)
-    ])
+    let wall: Awaited<ReturnType<typeof material>>
+    let windowScene: Awaited<ReturnType<typeof windowMaterials>>
     const photo = gl.createTexture()!
     const reveal = gl.createTexture()!
     const lightMap = gl.createTexture()!
@@ -159,16 +175,29 @@ export async function renderer(canvas: HTMLCanvasElement) {
     const air: Air = { time: 0, pressure: 0, travel: 0, spill: 0, rays: new Float32Array(6) }
     let view = landscapeView
     return {
-        setView(still: TexImageSource, behind: TexImageSource, sunprint: TexImageSource, portrait: boolean) {
-            view = portrait ? portraitView : landscapeView
+        // The phone needs only one full-screen draw. Wait to compile the mesh
+        // and dust programs until a rotation actually brings the window into view.
+        async compile(camera: Camera) {
+            if (camera === 'wall') wall ??= await material(gl, roomVertex, wallFragment)
+            else windowScene ??= await windowMaterials(gl)
+        },
+        setView(still: TexImageSource, behind: TexImageSource, sunprint: TexImageSource, camera: Camera) {
+            view = camera === 'wall' ? wallView : camera === 'portrait' ? portraitView : landscapeView
             texture(gl, photo, 0, still)
             texture(gl, reveal, 1, behind)
+            if (view === wallView) return
             texture(gl, lightMap, 2, sunprint)
             if (!models.has(view)) models.set(view, surfaces(gl, view))
         },
         draw(dt: number) {
             air.time += dt
             const t = air.time
+            gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+            if (view === wallView) {
+                wall(view, { ...air, pressure: wallBreeze(t), travel: wallBreeze(Math.max(0, t - 0.24)) })
+                gl.drawArrays(gl.TRIANGLES, 0, 3)
+                return
+            }
             air.pressure = breeze(t)
             air.travel += dt * (0.64 + 1.29 * air.pressure)
             air.spill = 0.008 * Math.sin(0.52 * t) + 0.004 * Math.sin(0.87 * t - 1.9) + 0.009 * air.pressure
@@ -177,7 +206,7 @@ export async function renderer(canvas: HTMLCanvasElement) {
             model.far.advance(dt, t)
             air.rays = model.near.rays
 
-            gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+            const { walls, fabric, foliage, motes } = windowScene
             walls(view, air)
             gl.drawArrays(gl.TRIANGLES, 0, 3)
             foliage(view, air)

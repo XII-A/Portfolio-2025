@@ -39,7 +39,21 @@ blender -b --factory-startup -P studio/morning.py -- portrait
 
 Append `--render` to also write a 16-bit PNG, `--quick` for a smaller study, or `--optix` for GPU rendering on a compatible NVIDIA card. Export the final stills as WebP at quality 93. The landscape image is 2560 × 1440 and the portrait image is 1200 × 1920.
 
-## Breeze
+## Phone portrait
+
+Up to 559 CSS pixels wide in portrait, the camera looks along a plaster wall beside the casement. The sun and sky light both the wall and the edge of the linen. The phone still includes all the light, so this view skips the separate pigment and sunprint maps. The project titles keep their individual preview buttons and public links.
+
+[wall.py](studio/wall.py) opens the packed portrait scene and renders nine positions of the ivy and curtain, with the camera, window and sun fixed. [pack-wall.mjs](studio/pack-wall.mjs) stores the changes in shadow brightness and the moving strip of linen in a 3 × 3 grid. [wall.frag](src/room/wall.frag) interpolates those samples in one draw. Adjust the timing in [renderer.ts](src/room/renderer.ts) with `wallBreeze`. The heavier fabric follows the leaves by 240 ms.
+
+After creating `Morning-portrait.blend` above, run these commands to rebuild both phone images. Add `-- --optix` to the Blender command for a compatible NVIDIA card.
+
+```sh
+npm install --prefix studio --no-save --package-lock=false sharp@0.35.6
+blender -b --factory-startup -P studio/wall.py
+node studio/pack-wall.mjs
+```
+
+## Breeze in the window views
 
 Adjust the strength and timing in [cloth.ts](src/room/cloth.ts). The fabric uses a fixed simulation step with pinned rails, shear and bending constraints. [ivy.ts](src/room/ivy.ts) places each leaf around its stem for both camera angles. [ivy.vert](src/room/ivy.vert) turns the blades in depth. The renderer pauses when the room is offscreen or the tab is hidden.
 

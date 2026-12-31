@@ -602,7 +602,7 @@ h1 {
         .links a {
             color: #e2ded6;
         }
-        @media (max-width: 559px), (max-aspect-ratio: 1/1) {
+        @media (max-width: 559px) and (orientation: landscape), (min-width: 560px) and (max-aspect-ratio: 1/1) {
             /* Keep the additive light on its own transparent surface so the
                browser can use the page color beyond the bottom of the scene. */
             body {
@@ -615,6 +615,45 @@ h1 {
             .portfolio {
                 --paint: url('/room/pigment-tall.webp');
                 background: linear-gradient(0deg, #100f0e calc(100% - var(--overlap)), #000);
+            }
+        }
+        @media (max-width: 559px) and (orientation: portrait) {
+            .room {
+                opacity: 0.82;
+            }
+            .portfolio {
+                --paint: none;
+            }
+            .portfolio::after {
+                content: none;
+            }
+            .intro {
+                color: #d4cfc6;
+            }
+            .intro p {
+                color: #b7b1a7;
+            }
+            .intro span {
+                color: #d0c5b2;
+            }
+            .overview {
+                color: #b5b0a8;
+            }
+            .bio a {
+                color: #d2ccc3;
+                text-decoration-color: #c3bfb366;
+            }
+            .preview strong {
+                color: #d9d4ca;
+            }
+            .work h2 {
+                color: #cdc8bd;
+            }
+            .project {
+                color: #c5bfb5;
+            }
+            .links a {
+                color: #ada79e;
             }
         }
     }
@@ -715,7 +754,7 @@ h1 {
         margin-left: auto;
     }
 }
-@media (max-width: 559px) {
+@media (max-width: 559px) and (orientation: landscape) {
     :root {
         --title: min(6vw, 2rem);
         font-size: clamp(0.9375rem, 3.8vw, 1rem);
@@ -758,7 +797,7 @@ h1 {
         margin-bottom: 3px;
     }
 }
-@media (max-height: 730px) and (max-width: 559px) {
+@media (max-height: 730px) and (max-width: 559px) and (orientation: landscape) {
     .portfolio {
         padding-bottom: max(44px, env(safe-area-inset-bottom, 0px) + 10px);
     }
@@ -797,6 +836,112 @@ h1 {
 @media (max-width: 370px), (aspect-ratio > 1/1) and (min-width: 560px) and (max-width: 845px) {
     .links a {
         width: 39px;
+    }
+}
+@media (max-width: 559px) and (orientation: portrait) {
+    :root {
+        /* Distribute extra height around the reading area and project list.
+           Keep the controls clear of the browser even with a zero safe inset. */
+        --extra: clamp(-99px, 100svh - 667px, 250px);
+        --gutter: clamp(20px, 24px + var(--extra) * 0.023, 32px);
+        --title: min(6.74vw, 1.64rem);
+        font-size: clamp(0.875rem, min(4.24vw, 15.5px + var(--extra) * 0.003), 1.0625rem);
+        font-weight: 450;
+    }
+    .portfolio {
+        min-height: 100dvh;
+        padding-top: max(48px + var(--extra) * 0.203, env(safe-area-inset-top, 0px));
+        padding-right: max(16vw, env(safe-area-inset-right, 0px));
+        padding-bottom: max(44px, 44px + var(--extra) * 0.017, env(safe-area-inset-bottom, 0px) + 10px);
+    }
+    .intro {
+        letter-spacing: -0.042em;
+        line-height: 1.14;
+    }
+    .intro p {
+        margin-top: 5px;
+        font-size: 0.86em;
+        line-height: 1.2;
+        letter-spacing: -0.033em;
+    }
+    .content {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-block: max(14px, 42px + var(--extra) * 0.282) max(10px, 19px + var(--extra) * 0.147);
+    }
+    .overview {
+        line-height: 1.49;
+    }
+    .bio p {
+        text-wrap: balance;
+    }
+    .bio p + p {
+        margin-top: 0.875em;
+    }
+    .bio a {
+        font-weight: 565;
+    }
+    .preview strong {
+        margin-bottom: 3px;
+    }
+    .work {
+        margin-top: auto;
+    }
+    .with-previews .work {
+        width: min(100%, 16rem);
+    }
+    .work h2 {
+        font-size: 0.95rem;
+        font-weight: 560;
+        line-height: 21px;
+        margin-bottom: clamp(3px, 3px + var(--extra) * 0.028, 8px);
+    }
+    .split-actions .project {
+        min-height: clamp(44px, 44px + var(--extra) * 0.023, 50px);
+    }
+    .split-actions .project-link::before {
+        inset: 0;
+        width: 26px;
+        height: 26px;
+        margin: auto;
+    }
+    .project button {
+        grid-template-columns: 21px 1fr;
+        gap: 11px;
+    }
+    .with-previews .project-subtitle {
+        display: none;
+    }
+    .links a {
+        font-size: 17px;
+    }
+    .links .cv {
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+    }
+    @media (max-height: 730px) {
+        :root {
+            --title: min(6.4vw, 1.56rem);
+        }
+        .portfolio {
+            padding-right: 15vw;
+        }
+        .intro p {
+            font-size: 0.835em;
+        }
+        .overview {
+            line-height: 1.42;
+        }
+        .bio p + p {
+            margin-top: 10px;
+        }
+    }
+    @media (max-height: 610px) {
+        .portfolio {
+            padding-top: max(18px, env(safe-area-inset-top, 0px));
+        }
     }
 }
 @media (prefers-reduced-motion: reduce) {

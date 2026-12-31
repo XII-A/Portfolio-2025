@@ -117,7 +117,7 @@
         background: linear-gradient(90deg, #090c0ec2, #100d0b66 43%, transparent 62%, transparent 80%, #15141164);
     }
 }
-@media (max-width: 559px), (max-aspect-ratio: 1/1) {
+@media (max-width: 559px) and (orientation: landscape), (min-width: 560px) and (max-aspect-ratio: 1/1) {
     /* Give the window the space left above the content. The light still extends
        behind the text, and short screens keep enough of the scene to scroll. */
     body {
@@ -165,7 +165,7 @@
 
 /* Safari can extend a solid, fixed edge behind its controls. Fade the window
    into the same warm shade and keep both edges clear of touch targets. */
-@media (max-width: 559px) and (pointer: coarse) {
+@media (max-width: 559px) and (orientation: landscape) and (pointer: coarse) {
     body {
         --window-edge: #1c1711;
     }
@@ -193,5 +193,27 @@
         z-index: 1;
         height: 16vw;
         background: linear-gradient(var(--window-edge) 6px, #1c17116b 43%, transparent);
+    }
+}
+
+/* Looking along the wall, the entire page sits inside one photograph.
+   Keep the linen on the right edge even on an unusually tall screen. */
+@media (max-width: 559px) and (orientation: portrait) {
+    .room {
+        --art-width: max(100vw, 100dvh * 624 / 1350);
+        background: #000;
+    }
+    .backdrop {
+        height: calc(var(--art-width) * 1350 / 624);
+        left: calc(100vw - var(--art-width));
+        top: 50%;
+        transform: translateY(-50%);
+        mask-image: none;
+    }
+    .room::after {
+        content: none;
+    }
+    .sunprint {
+        display: none;
     }
 }

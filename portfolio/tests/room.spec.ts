@@ -1,21 +1,28 @@
 import { expect, test, type Page } from '@playwright/test'
 import { landscapeView, makeCurtain, portraitView } from '../src/room/cloth'
+import type { Camera } from '../src/room/renderer'
 
-async function checkView(page: Page, width: number, height: number, portrait: boolean) {
+const ratios = { wall: 624 / 1350, portrait: 0.625, landscape: 16 / 9 }
+const photos = { wall: 'wall.webp', portrait: 'first-light-tall.webp', landscape: 'first-light.webp' }
+
+async function checkView(page: Page, width: number, height: number, camera: Camera) {
     await page.setViewportSize({ width, height })
     const image = page.locator('.still')
     await expect
         .poll(() => image.evaluate((element: HTMLImageElement) => element.currentSrc))
-        .toContain(portrait ? '/room/first-light-tall.webp' : '/room/first-light.webp')
+        .toContain('/room/' + photos[camera])
     await image.evaluate((element: HTMLImageElement) => element.decode())
     const light = page.locator('.sunprint')
-    await expect
-        .poll(() => light.evaluate((element: HTMLImageElement) => element.currentSrc))
-        .toContain(portrait ? '/room/sunprint-tall.webp' : '/room/sunprint.webp')
-    await expect(light).toHaveCSS('opacity', '1')
-    const ratio = portrait ? 0.625 : 16 / 9
+    if (camera === 'wall') {
+        await expect(light).toBeHidden()
+    } else {
+        await expect
+            .poll(() => light.evaluate((element: HTMLImageElement) => element.currentSrc))
+            .toContain(camera === 'portrait' ? '/room/sunprint-tall.webp' : '/room/sunprint.webp')
+        await expect(light).toHaveCSS('opacity', '1')
+    }
     const bounds = await image.boundingBox()
-    expect(bounds!.width / bounds!.height).toBeCloseTo(ratio, 2)
+    expect(bounds!.width / bounds!.height).toBeCloseTo(ratios[camera], 2)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(width)
 }
 
@@ -32,32 +39,31 @@ test.describe('touch screens', () => {
             [430, 932],
             [430, 752],
             [390, 844],
-            [375, 667]
+            [375, 667],
+            [360, 640],
+            [320, 568]
         ] as const) {
             await page.setViewportSize({ width, height })
             const layout = await page.evaluate(() => {
                 const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
-                const title = document.querySelector('[data-project=procurement] .project-title')!
-                const text = document.createRange()
-                text.selectNodeContents(title)
                 const room = bounds('.room')
                 const photo = bounds('.backdrop')
                 return {
                     height: document.documentElement.scrollHeight,
                     footerSpace: innerHeight - bounds('.links').bottom,
-                    gap:
-                        bounds('[data-project=procurement] .project-subtitle').left -
-                        text.getBoundingClientRect().right,
-                    overlap: room.bottom - bounds('[data-project=surveys]').top,
-                    coversRoom: photo.top <= room.top && photo.bottom >= room.bottom - 1,
-                    coversViewport:
-                        room.top === 0 && room.width === innerWidth && document.body.offsetHeight >= innerHeight
+                    gap: bounds('.work').top - bounds('.overview').bottom,
+                    arrow: bounds('.project-link').width,
+                    subtitles: [...document.querySelectorAll('.project-subtitle')].some((el) => el.clientWidth),
+                    coversRoom:
+                        photo.top <= room.top + 1 && photo.bottom >= room.bottom - 1 && photo.width >= room.width - 1,
+                    coversViewport: room.top === 0 && room.width === innerWidth && room.bottom === innerHeight
                 }
             })
             expect(layout.height).toBeLessThanOrEqual(height + 1)
             expect(layout.footerSpace).toBeGreaterThanOrEqual(43)
-            expect(layout.gap).toBeGreaterThanOrEqual(20)
-            expect(layout.overlap).toBeGreaterThan(0)
+            expect(layout.gap).toBeGreaterThanOrEqual(14)
+            expect(layout.arrow).toBeGreaterThanOrEqual(44)
+            expect(layout.subtitles).toBe(false)
             expect(layout.coversRoom).toBe(true)
             expect(layout.coversViewport).toBe(true)
         }
@@ -69,14 +75,15 @@ test.describe('touch screens', () => {
             if (request.url().includes('/room/')) requests.push(request.url())
         })
         await page.goto('/')
-        await checkView(page, 390, 844, true)
-        expect(requests.some((url) => url.endsWith('/first-light.webp') || url.endsWith('/sunprint.webp'))).toBeFalsy()
-        expect(requests.some((url) => url.includes('/room/breeze'))).toBeFalsy()
-        await checkView(page, 844, 390, false)
-        await checkView(page, 768, 1024, true)
-        await checkView(page, 667, 375, false)
-        await checkView(page, 568, 320, false)
-        await checkView(page, 320, 568, true)
+        await checkView(page, 390, 844, 'wall')
+        expect(requests.filter((url) => url.endsWith('.webp')).map((url) => new URL(url).pathname)).toEqual([
+            '/room/wall.webp'
+        ])
+        await checkView(page, 844, 390, 'landscape')
+        await checkView(page, 768, 1024, 'portrait')
+        await checkView(page, 667, 375, 'landscape')
+        await checkView(page, 568, 320, 'landscape')
+        await checkView(page, 320, 568, 'wall')
         await page.evaluate(() => document.fonts.ready)
         const projects = page.locator('.project')
         await expect(projects).toHaveCount(5)
@@ -103,7 +110,7 @@ test('rotating while the light map loads never exposes its data to the reader', 
     })
     try {
         const pending = page.waitForRequest('**/room/sunprint-tall.webp')
-        await page.setViewportSize({ width: 390, height: 844 })
+        await page.setViewportSize({ width: 768, height: 1024 })
         await pending
         await expect(light).toHaveCSS('opacity', '0')
         await expect(page.locator('.still')).toBeVisible()
@@ -168,15 +175,48 @@ test('the shafts of light follow different folds and settle with the fabric', ()
     }
 })
 
+test('the phone breeze moves the leaf shadow and hem while the plaster stays fixed', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    const canvas = page.locator('.backdrop canvas[data-ready]')
+    const ranges = await canvas.evaluate(async (scene: HTMLCanvasElement) => {
+        // Sample small patches immediately after a draw, before WebGL clears its buffer.
+        const patch = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+        const samples = [
+            { x: 184, y: 269, min: 255, max: 0 }, // tip of the ivy
+            { x: 339, y: 520, min: 255, max: 0 }, // linen edge
+            { x: 100, y: 55, min: 255, max: 0 } // shaded wall
+        ]
+        const start = performance.now()
+        while (performance.now() - start < 8000) {
+            await new Promise(requestAnimationFrame)
+            samples.forEach(({ x, y }, i) => patch.drawImage(scene, x - 4, y - 4, 8, 8, i, 0, 1, 1))
+            const data = patch.getImageData(0, 0, samples.length, 1).data
+            if (!data[8]) continue
+            for (const [i, point] of samples.entries()) {
+                const light = data[i * 4]!
+                point.min = Math.min(point.min, light)
+                point.max = Math.max(point.max, light)
+            }
+            if (samples.slice(0, 2).every((point) => point.max - point.min > 23)) break
+        }
+        return samples.map((point) => point.max - point.min)
+    })
+    expect(ranges[0]).toBeGreaterThan(23)
+    expect(ranges[1]).toBeGreaterThan(23)
+    expect(ranges[2]).toBeLessThan(5)
+})
+
 test('the still and the projects are usable while the motion layer loads or fails', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.setViewportSize({ width: 390, height: 844 })
-    const pending = page.waitForRequest('**/room/breeze-tall.webp')
+    const pending = page.waitForRequest('**/room/breeze-wall.webp')
     let release!: () => void
     const hold = new Promise<void>((resolve) => {
         release = resolve
     })
-    await page.route('**/room/breeze-tall.webp', async (route) => {
+    await page.route('**/room/breeze-wall.webp', async (route) => {
         await hold
         await route.abort()
     })
@@ -193,7 +233,7 @@ test('the still and the projects are usable while the motion layer loads or fail
         release()
     }
     await expect(page.locator('.backdrop canvas[data-ready]')).toHaveCount(0)
-    await checkView(page, 1200, 740, false)
+    await checkView(page, 1200, 740, 'landscape')
     await expect(page.locator('.backdrop canvas[data-ready]')).toHaveCount(1)
 })
 
@@ -207,17 +247,19 @@ test('the animated canvas follows the picture, reduced motion and a lost WebGL c
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/')
     const canvas = page.locator('.backdrop canvas[data-ready]')
-    for (const [width, height, portrait] of [
-        [1366, 768, false],
-        [390, 844, true],
-        [844, 390, false]
+    for (const [width, height, camera] of [
+        [1366, 768, 'landscape'],
+        [390, 844, 'wall'],
+        [768, 1024, 'portrait'],
+        [375, 667, 'wall'],
+        [844, 390, 'landscape']
     ] as const) {
-        await checkView(page, width, height, portrait)
+        await checkView(page, width, height, camera)
         await expect
             .poll(() => canvas.evaluateAll((els: HTMLCanvasElement[]) => (els[0] ? els[0].width / els[0].height : 0)))
-            .toBeCloseTo(portrait ? 0.625 : 16 / 9, 2)
+            .toBeCloseTo(ratios[camera], 2)
     }
-    expect(layers).toEqual(['/room/breeze.webp', '/room/breeze-tall.webp'])
+    expect(layers).toEqual(['/room/breeze.webp', '/room/breeze-wall.webp', '/room/breeze-tall.webp'])
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(canvas).toHaveCount(0)
     await expect(page.locator('.still')).toBeVisible()
@@ -308,7 +350,7 @@ test('the painted surface stays registered with both camera crops and a scrolled
     for (const [width, height, paint] of [
         [1440, 900, 'pigment.webp'],
         [2560, 720, 'pigment.webp'],
-        [390, 844, 'pigment-tall.webp'],
+        [768, 1024, 'pigment-tall.webp'],
         [844, 390, 'pigment.webp']
     ] as const) {
         await page.setViewportSize({ width, height })

@@ -1,4 +1,4 @@
-import type { renderer } from './renderer'
+import type { Camera, renderer } from './renderer'
 
 // A Blob lets the browser decode the large WebP away from the input thread.
 // Reuse the exact response behind <picture>. If it isn't cached, upload the
@@ -18,11 +18,19 @@ export function setupRoom(reduced: MediaQueryList) {
     const still = stage.querySelector<HTMLImageElement>('.still')!
     const sunprint = stage.querySelector<HTMLImageElement>('.sunprint')!
     const portfolio = document.querySelector<HTMLElement>('.portfolio')!
-    const portrait = matchMedia(stage.querySelector('source')!.media)
+    const sources = still.closest('picture')!.querySelectorAll('source')
+    const wall = matchMedia(sources[0]!.media)
+    const portrait = matchMedia(sources[1]!.media)
+    const camera = (): Camera => (wall.matches ? 'wall' : portrait.matches ? 'portrait' : 'landscape')
+    const layersByView = {
+        wall: '/room/breeze-wall.webp',
+        portrait: '/room/breeze-tall.webp',
+        landscape: '/room/breeze.webp'
+    }
     const canvas = document.createElement('canvas')
     const layers = new Map<string, Promise<Blob>>()
     const loading = new Set<string>()
-    let room: Awaited<ReturnType<typeof renderer>> = null
+    let room: ReturnType<typeof renderer> = null
     let started = false
     let lost = false
     let onScreen = true
@@ -43,9 +51,9 @@ export function setupRoom(reduced: MediaQueryList) {
         }
     }
 
-    // The projected paint and the photograph use the same crop, including
-    // the changing amount of wall above the introduction on a phone.
+    // Only the two wide views have a separate projected paint pass.
     function alignPaint() {
+        if (wall.matches) return
         const frame = stage.getBoundingClientRect()
         const page = portfolio.getBoundingClientRect()
         const origin = `${frame.left - page.left}px ${frame.top - page.top}px`
@@ -74,7 +82,7 @@ export function setupRoom(reduced: MediaQueryList) {
                 started = false
                 return
             }
-            room = await renderer(canvas)
+            room = renderer(canvas)
             if (!room) return
             stage.append(canvas)
             sync()
@@ -83,14 +91,17 @@ export function setupRoom(reduced: MediaQueryList) {
         }
     }
 
-    async function prepare(src: string, tall: boolean) {
-        if (loading.has(src)) return
+    async function prepare(src: string, view: Camera) {
+        if (!room || loading.has(src)) return
+        const target = room
         loading.add(src)
-        const path = tall ? '/room/breeze-tall.webp' : '/room/breeze.webp'
+        const path = layersByView[view]
         let photo: ImageBitmap | undefined
         let detail: ImageBitmap | undefined
         try {
             // Only request the layers after we know this camera can animate.
+            await target.compile(view)
+            if (room !== target || view !== camera() || reduced.matches) return
             if (!layers.has(path)) {
                 layers.set(
                     path,
@@ -102,9 +113,9 @@ export function setupRoom(reduced: MediaQueryList) {
             // full colour precision when uploading transparent pixels.
             detail = await createImageBitmap(blob, { premultiplyAlpha: 'none' })
             photo = await cachedPhoto(src)
-            if (!room || still.currentSrc !== src || tall !== portrait.matches || reduced.matches || lost) return
+            if (room !== target || still.currentSrc !== src || view !== camera() || reduced.matches || lost) return
             size()
-            room.setView(photo ?? still, detail, sunprint, tall)
+            room.setView(photo ?? still, detail, sunprint, view)
             painted = src
             sync()
         } catch (error) {
@@ -122,12 +133,13 @@ export function setupRoom(reduced: MediaQueryList) {
         last = 0
         // A <picture> may still be loading the new view when an orientation change fires.
         if (still.complete) stage.removeAttribute('data-loading')
-        const ready = [still, sunprint].every(
-            (image) =>
-                image.complete &&
-                image.naturalWidth > 0 &&
-                portrait.matches === image.naturalWidth < image.naturalHeight
-        )
+        const view = camera()
+        const ready = (wall.matches ? [still] : [still, sunprint]).every((image) => {
+            if (!image.complete || !image.naturalWidth) return false
+            const sources = image.closest('picture')!.querySelectorAll('source')
+            const src = view === 'landscape' ? image.src : sources[view === 'wall' ? 0 : 1]!.srcset
+            return image.currentSrc === new URL(src, document.baseURI).href
+        })
         // Never show the data half of the old lighting map while rotating.
         stage.toggleAttribute('data-unlit', !ready)
         if (!ready || reduced.matches || lost || painted !== still.currentSrc) canvas.removeAttribute('data-ready')
@@ -138,7 +150,7 @@ export function setupRoom(reduced: MediaQueryList) {
         }
         if (!room) return
         if (painted !== still.currentSrc) {
-            void prepare(still.currentSrc, portrait.matches)
+            void prepare(still.currentSrc, view)
             return
         }
         frame = requestAnimationFrame(tick)
@@ -160,6 +172,7 @@ export function setupRoom(reduced: MediaQueryList) {
     still.addEventListener('error', sync)
     sunprint.addEventListener('load', sync)
     sunprint.addEventListener('error', sync)
+    wall.addEventListener('change', sync)
     portrait.addEventListener('change', sync)
     reduced.addEventListener('change', sync)
     document.addEventListener('visibilitychange', sync)

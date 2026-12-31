@@ -227,6 +227,9 @@ test('the desktop and touch layouts pass automated accessibility checks', async 
         if (mode === 'preview') await page.locator('.project').first().focus()
         if (mode === 'compact') await page.setViewportSize({ width: 390, height: 844 })
         if (mode === 'selected') await page.locator('.work button').last().click()
+        // Measure the visible text after the bio and description finish crossfading.
+        const text = mode === 'preview' || mode === 'selected' ? '.preview.visible' : '.bio'
+        await expect(page.locator(text)).toHaveCSS('opacity', '1')
         const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
         expect(
             results.violations.map((rule) => [rule.id, rule.nodes.map((n) => n.target)]),

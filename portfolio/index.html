@@ -35,6 +35,7 @@
         <div class="room" aria-hidden="true">
             <div class="backdrop">
                 <picture>
+                    <source media="(max-width: 559px) and (orientation: portrait)" srcset="/room/wall.webp" />
                     <source media="(max-width: 559px), (max-aspect-ratio: 1/1)" srcset="/room/first-light-tall.webp" />
                     <img
                         class="still"
@@ -47,6 +48,11 @@
                     />
                 </picture>
                 <picture>
+                    <!-- The phone photograph already includes the projected sunlight. -->
+                    <source
+                        media="(max-width: 559px) and (orientation: portrait)"
+                        srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+                    />
                     <source media="(max-width: 559px), (max-aspect-ratio: 1/1)" srcset="/room/sunprint-tall.webp" />
                     <img
                         class="sunprint"
